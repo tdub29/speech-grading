@@ -35,6 +35,15 @@
     "mean_confidence": 0.945,
     "reasons": []
   },
+  "ted_0042_peter_donnelly_shows_how_stats_fool_juries": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 390,
+    "speech_coverage": 0.833,
+    "mean_confidence": 0.949,
+    "reasons": []
+  },
   "ted_0053_phil_borges_on_endangered_cultures": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -62,6 +71,15 @@
     "mean_confidence": 0.937,
     "reasons": []
   },
+  "ted_0075_chris_bangle_says_great_cars_are_art": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 351,
+    "speech_coverage": 0.811,
+    "mean_confidence": 0.951,
+    "reasons": []
+  },
   "ted_0118_bill_stone_explores_the_earth_and_space": {
     "result": "fail",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -82,6 +100,15 @@
     "mean_confidence": 0.953,
     "reasons": []
   },
+  "ted_0143_deborah_scranton_on_her_war_tapes": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 240,
+    "speech_coverage": 0.624,
+    "mean_confidence": 0.845,
+    "reasons": []
+  },
   "ted_0144_zeresenay_alemseged_looks_for_humanity_s_roots": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -100,6 +127,24 @@
     "mean_confidence": 0.919,
     "reasons": []
   },
+  "ted_0157_matthieu_ricard_on_the_habits_of_happiness": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 278,
+    "speech_coverage": 0.755,
+    "mean_confidence": 0.916,
+    "reasons": []
+  },
+  "ted_0160_david_keith_s_surprising_ideas_on_climate_change": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 485,
+    "speech_coverage": 0.902,
+    "mean_confidence": 0.959,
+    "reasons": []
+  },
   "ted_0169_daniel_goleman_on_compassion": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -107,6 +152,15 @@
     "words": 330,
     "speech_coverage": 0.847,
     "mean_confidence": 0.948,
+    "reasons": []
+  },
+  "ted_0174_deborah_gordon_digs_ants": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 377,
+    "speech_coverage": 0.896,
+    "mean_confidence": 0.966,
     "reasons": []
   },
   "ted_0201_jill_bolte_taylor_s_powerful_stroke_of_insight": {
@@ -125,6 +179,24 @@
     "words": 232,
     "speech_coverage": 0.818,
     "mean_confidence": 0.947,
+    "reasons": []
+  },
+  "ted_0205_neil_turok_makes_his_ted_prize_wish": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 265,
+    "speech_coverage": 0.754,
+    "mean_confidence": 0.953,
+    "reasons": []
+  },
+  "ted_0217_yochai_benkler_on_the_new_open_source_economics": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 319,
+    "speech_coverage": 0.856,
+    "mean_confidence": 0.95,
     "reasons": []
   },
   "ted_0219_amy_tan_on_creativity": {
@@ -154,6 +226,24 @@
     "mean_confidence": 0.923,
     "reasons": []
   },
+  "ted_0251_rick_smolan_tells_the_story_of_a_girl": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 451,
+    "speech_coverage": 0.847,
+    "mean_confidence": 0.934,
+    "reasons": []
+  },
+  "ted_0271_robert_lang_folds_way_new_origami": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 363,
+    "speech_coverage": 0.816,
+    "mean_confidence": 0.95,
+    "reasons": []
+  },
   "ted_0274_spencer_wells_is_building_a_family_tree_for_all_humanity": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -161,6 +251,33 @@
     "words": 414,
     "speech_coverage": 0.876,
     "mean_confidence": 0.929,
+    "reasons": []
+  },
+  "ted_0277_ian_dunbar_on_dog_friendly_dog_training": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 350,
+    "speech_coverage": 0.826,
+    "mean_confidence": 0.951,
+    "reasons": []
+  },
+  "ted_0281_ory_okolloh_on_becoming_an_activist": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 293,
+    "speech_coverage": 0.714,
+    "mean_confidence": 0.92,
+    "reasons": []
+  },
+  "ted_0302_rodney_brooks_on_robots": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 382,
+    "speech_coverage": 0.892,
+    "mean_confidence": 0.928,
     "reasons": []
   },
   "ted_0308_doris_kearns_goodwin_on_learning_from_past_presidents": {
@@ -193,6 +310,33 @@
     "mean_confidence": 0.956,
     "reasons": []
   },
+  "ted_0331_john_francis_walks_the_earth": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 367,
+    "speech_coverage": 0.771,
+    "mean_confidence": 0.932,
+    "reasons": []
+  },
+  "ted_0341_george_smoot_on_the_design_of_the_universe": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 418,
+    "speech_coverage": 0.835,
+    "mean_confidence": 0.946,
+    "reasons": []
+  },
+  "ted_0342_bill_joy_muses_on_what_s_next": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 345,
+    "speech_coverage": 0.835,
+    "mean_confidence": 0.938,
+    "reasons": []
+  },
   "ted_0362_paul_sereno_digs_up_dinosaurs": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -211,6 +355,15 @@
     "mean_confidence": 0.951,
     "reasons": []
   },
+  "ted_0365_rob_forbes_on_ways_of_seeing": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 365,
+    "speech_coverage": 0.924,
+    "mean_confidence": 0.938,
+    "reasons": []
+  },
   "ted_0368_joseph_pine_on_what_consumers_want": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -219,6 +372,72 @@
     "speech_coverage": 0.675,
     "mean_confidence": 0.926,
     "reasons": []
+  },
+  "ted_0374_woody_norris_invents_amazing_things": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 334,
+    "speech_coverage": 0.816,
+    "mean_confidence": 0.962,
+    "reasons": []
+  },
+  "ted_0389_jill_tarter_s_call_to_join_the_seti_search": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 210,
+    "speech_coverage": 0.907,
+    "mean_confidence": 0.971,
+    "reasons": []
+  },
+  "ted_0390_ed_ulbrich_shows_how_benjamin_button_got_his_face": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 392,
+    "speech_coverage": 0.914,
+    "mean_confidence": 0.938,
+    "reasons": []
+  },
+  "ted_0407_adam_savage_s_obsessions": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 400,
+    "speech_coverage": 0.923,
+    "mean_confidence": 0.951,
+    "reasons": []
+  },
+  "ted_0412_david_pogue_on_cool_phone_tricks": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 308,
+    "speech_coverage": 0.768,
+    "mean_confidence": 0.938,
+    "reasons": []
+  },
+  "ted_0418_christopher_deam_restyles_the_airstream": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 307,
+    "speech_coverage": 0.942,
+    "mean_confidence": 0.966,
+    "reasons": []
+  },
+  "ted_0420_nathaniel_kahn_on_my_architect": {
+    "result": "fail",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 140,
+    "speech_coverage": 0.432,
+    "mean_confidence": 0.849,
+    "reasons": [
+      "140 words < 150",
+      "non-speech stretch over 20 s"
+    ]
   },
   "ted_0421_bruce_bueno_de_mesquita_predicts_iran_s_future": {
     "result": "pass",
@@ -238,6 +457,24 @@
     "mean_confidence": 0.955,
     "reasons": []
   },
+  "ted_0490_nina_jablonski_breaks_the_illusion_of_skin_color": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 248,
+    "speech_coverage": 0.88,
+    "mean_confidence": 0.963,
+    "reasons": []
+  },
+  "ted_0495_willard_wigan_hold_your_breath_for_micro_sculpture": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 281,
+    "speech_coverage": 0.709,
+    "mean_confidence": 0.922,
+    "reasons": []
+  },
   "ted_0497_paul_romer": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -245,6 +482,15 @@
     "words": 355,
     "speech_coverage": 0.84,
     "mean_confidence": 0.96,
+    "reasons": []
+  },
+  "ted_0508_steve_truglia_a_leap_from_the_edge_of_space": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 390,
+    "speech_coverage": 0.841,
+    "mean_confidence": 0.94,
     "reasons": []
   },
   "ted_0511_rebecca_saxe_how_brains_make_moral_judgments": {
@@ -265,6 +511,24 @@
     "mean_confidence": 0.936,
     "reasons": []
   },
+  "ted_0518_jonathan_zittrain_the_web_is_a_random_act_of_kindness": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 293,
+    "speech_coverage": 0.794,
+    "mean_confidence": 0.936,
+    "reasons": []
+  },
+  "ted_0536_henry_markram_supercomputing_the_brain_s_secrets": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 316,
+    "speech_coverage": 0.827,
+    "mean_confidence": 0.953,
+    "reasons": []
+  },
   "ted_0562_shashi_tharoor": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -272,6 +536,24 @@
     "words": 341,
     "speech_coverage": 0.796,
     "mean_confidence": 0.937,
+    "reasons": []
+  },
+  "ted_0582_bertrand_piccard_s_solar_powered_adventure": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 307,
+    "speech_coverage": 0.829,
+    "mean_confidence": 0.949,
+    "reasons": []
+  },
+  "ted_0604_eve_ensler_embrace_your_inner_girl": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 367,
+    "speech_coverage": 0.917,
+    "mean_confidence": 0.956,
     "reasons": []
   },
   "ted_0609_jamie_heywood_the_big_idea_my_brother_inspired": {
@@ -283,6 +565,15 @@
     "mean_confidence": 0.938,
     "reasons": []
   },
+  "ted_0623_pawan_sinha_on_how_brains_learn_to_see": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 335,
+    "speech_coverage": 0.838,
+    "mean_confidence": 0.967,
+    "reasons": []
+  },
   "ted_0624_raghava_kk_five_lives_of_an_artist": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -290,6 +581,33 @@
     "words": 350,
     "speech_coverage": 0.798,
     "mean_confidence": 0.947,
+    "reasons": []
+  },
+  "ted_0651_shukla_bose_teaching_one_child_at_a_time": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 311,
+    "speech_coverage": 0.801,
+    "mean_confidence": 0.792,
+    "reasons": []
+  },
+  "ted_0691_craig_venter_unveils_synthetic_life": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 325,
+    "speech_coverage": 0.862,
+    "mean_confidence": 0.917,
+    "reasons": []
+  },
+  "ted_0729_ethan_zuckerman": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 412,
+    "speech_coverage": 0.898,
+    "mean_confidence": 0.959,
     "reasons": []
   },
   "ted_0731_julian_assange_why_the_world_needs_wikileaks": {
@@ -300,6 +618,27 @@
     "speech_coverage": 0.819,
     "mean_confidence": 0.936,
     "reasons": []
+  },
+  "ted_0747_maz_jobrani_make_jokes_not_bombs": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 348,
+    "speech_coverage": 0.681,
+    "mean_confidence": 0.952,
+    "reasons": []
+  },
+  "ted_0757_his_holiness_the_karmapa_the_technology_of_the_heart": {
+    "result": "fail",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 100,
+    "speech_coverage": 0.333,
+    "mean_confidence": 0.874,
+    "reasons": [
+      "100 words < 150",
+      "non-speech stretch over 20 s"
+    ]
   },
   "ted_0770_christien_meindertsma_on_pig_05049": {
     "result": "pass",
@@ -373,6 +712,15 @@
     "mean_confidence": 0.958,
     "reasons": []
   },
+  "ted_0844_jody_williams_a_realistic_vision_for_world_peace": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 320,
+    "speech_coverage": 0.849,
+    "mean_confidence": 0.959,
+    "reasons": []
+  },
   "ted_0862_christopher_mcdougall_are_we_born_to_run": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -418,6 +766,24 @@
     "mean_confidence": 0.937,
     "reasons": []
   },
+  "ted_0885_salman_khan_let_s_use_video_to_reinvent_education": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 411,
+    "speech_coverage": 0.849,
+    "mean_confidence": 0.95,
+    "reasons": []
+  },
+  "ted_0886_deb_roy_the_birth_of_a_word": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 332,
+    "speech_coverage": 0.847,
+    "mean_confidence": 0.948,
+    "reasons": []
+  },
   "ted_0891_rogier_van_der_heide_why_light_needs_darkness": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -434,6 +800,15 @@
     "words": 251,
     "speech_coverage": 0.745,
     "mean_confidence": 0.938,
+    "reasons": []
+  },
+  "ted_0906_morgan_spurlock_the_greatest_ted_talk_ever_sold": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 405,
+    "speech_coverage": 0.832,
+    "mean_confidence": 0.92,
     "reasons": []
   },
   "ted_0912_roger_ebert_remaking_my_voice": {
@@ -463,6 +838,15 @@
     "mean_confidence": 0.953,
     "reasons": []
   },
+  "ted_0933_ron_gutman_the_hidden_power_of_smiling": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 295,
+    "speech_coverage": 0.88,
+    "mean_confidence": 0.95,
+    "reasons": []
+  },
   "ted_0942_aaron_koblin": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -470,6 +854,15 @@
     "words": 319,
     "speech_coverage": 0.672,
     "mean_confidence": 0.842,
+    "reasons": []
+  },
+  "ted_0959_shea_hembrey_how_i_became_100_artists": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 372,
+    "speech_coverage": 0.883,
+    "mean_confidence": 0.925,
     "reasons": []
   },
   "ted_0976_simon_lewis_don_t_take_consciousness_for_granted": {
@@ -510,6 +903,24 @@
     "mean_confidence": 0.97,
     "reasons": []
   },
+  "ted_0999_jeremy_gilley_one_day_of_peace": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 419,
+    "speech_coverage": 0.889,
+    "mean_confidence": 0.939,
+    "reasons": []
+  },
+  "ted_1012_misha_glenny_hire_the_hackers": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 324,
+    "speech_coverage": 0.9,
+    "mean_confidence": 0.947,
+    "reasons": []
+  },
   "ted_1013_kate_hartman_the_art_of_wearable_communication": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -517,6 +928,15 @@
     "words": 303,
     "speech_coverage": 0.727,
     "mean_confidence": 0.934,
+    "reasons": []
+  },
+  "ted_1015_lauren_zalaznick": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 288,
+    "speech_coverage": 0.87,
+    "mean_confidence": 0.942,
     "reasons": []
   },
   "ted_1020_elizabeth_murchison": {
@@ -537,6 +957,24 @@
     "mean_confidence": 0.908,
     "reasons": []
   },
+  "ted_1031_mike_biddle": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 392,
+    "speech_coverage": 0.842,
+    "mean_confidence": 0.955,
+    "reasons": []
+  },
+  "ted_1037_jae_rhim_lee": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 298,
+    "speech_coverage": 0.807,
+    "mean_confidence": 0.964,
+    "reasons": []
+  },
   "ted_1046_jay_bradner_open_source_cancer_research": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -555,6 +993,15 @@
     "mean_confidence": 0.916,
     "reasons": []
   },
+  "ted_1050_anna_mracek_dietrich_a_plane_you_can_drive": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 350,
+    "speech_coverage": 0.743,
+    "mean_confidence": 0.953,
+    "reasons": []
+  },
   "ted_1051_daniel_wolpert_the_real_reason_for_brains": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -562,6 +1009,24 @@
     "words": 415,
     "speech_coverage": 0.882,
     "mean_confidence": 0.949,
+    "reasons": []
+  },
+  "ted_1057_ben_kacyra_ancient_wonders_captured_in_3d": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 234,
+    "speech_coverage": 0.845,
+    "mean_confidence": 0.958,
+    "reasons": []
+  },
+  "ted_1058_allan_jones_a_map_of_the_brain": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 386,
+    "speech_coverage": 0.862,
+    "mean_confidence": 0.954,
     "reasons": []
   },
   "ted_1061_michael_nielsen_open_science_now": {
@@ -573,6 +1038,60 @@
     "mean_confidence": 0.956,
     "reasons": []
   },
+  "ted_1069_phil_plait_how_to_defend_earth_from_asteroids": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 385,
+    "speech_coverage": 0.851,
+    "mean_confidence": 0.97,
+    "reasons": []
+  },
+  "ted_1078_kathryn_schulz_don_t_regret_regret": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 353,
+    "speech_coverage": 0.753,
+    "mean_confidence": 0.965,
+    "reasons": []
+  },
+  "ted_1081_srdja_popovic_how_to_topple_a_dictator": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 301,
+    "speech_coverage": 0.811,
+    "mean_confidence": 0.922,
+    "reasons": []
+  },
+  "ted_1086_klaus_stadlmann_the_world_s_smallest_3d_printer": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 318,
+    "speech_coverage": 0.848,
+    "mean_confidence": 0.91,
+    "reasons": []
+  },
+  "ted_1087_david_damberger_what_happens_when_an_ngo_admits_failure": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 444,
+    "speech_coverage": 0.834,
+    "mean_confidence": 0.944,
+    "reasons": []
+  },
+  "ted_1100_aj_jacobs_how_healthy_living_nearly_killed_me": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 288,
+    "speech_coverage": 0.862,
+    "mean_confidence": 0.931,
+    "reasons": []
+  },
   "ted_1109_drew_berry_animations_of_unseeable_biology": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -580,6 +1099,33 @@
     "words": 393,
     "speech_coverage": 0.845,
     "mean_confidence": 0.953,
+    "reasons": []
+  },
+  "ted_1134_nancy_duarte_the_secret_structure_of_great_talks": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 441,
+    "speech_coverage": 0.856,
+    "mean_confidence": 0.951,
+    "reasons": []
+  },
+  "ted_1136_stephen_coleman_the_moral_dangers_of_non_lethal_weapons": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 387,
+    "speech_coverage": 0.824,
+    "mean_confidence": 0.945,
+    "reasons": []
+  },
+  "ted_1140_drew_dudley_everyday_leadership": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 472,
+    "speech_coverage": 0.829,
+    "mean_confidence": 0.942,
     "reasons": []
   },
   "ted_1148_garth_lenz_images_of_beauty_and_devastation": {
@@ -598,6 +1144,15 @@
     "words": 274,
     "speech_coverage": 0.788,
     "mean_confidence": 0.938,
+    "reasons": []
+  },
+  "ted_1177_brene_brown_listening_to_shame": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 274,
+    "speech_coverage": 0.722,
+    "mean_confidence": 0.947,
     "reasons": []
   },
   "ted_1187_regina_dugan_from_mach_20_glider_to_humming_bird_drone": {
@@ -636,6 +1191,24 @@
     "mean_confidence": 0.954,
     "reasons": []
   },
+  "ted_1231_tali_sharot_the_optimism_bias": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 301,
+    "speech_coverage": 0.803,
+    "mean_confidence": 0.958,
+    "reasons": []
+  },
+  "ted_1250_david_birch_identity_without_a_name": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 456,
+    "speech_coverage": 0.831,
+    "mean_confidence": 0.918,
+    "reasons": []
+  },
   "ted_1255_john_hodgman_design_explained": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -663,6 +1236,26 @@
     "mean_confidence": 0.93,
     "reasons": []
   },
+  "ted_1269_jon_nguyen_tour_the_solar_system_from_home": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 354,
+    "speech_coverage": 0.793,
+    "mean_confidence": 0.944,
+    "reasons": []
+  },
+  "ted_1273_massimo_banzi_how_arduino_is_open_sourcing_imagination": {
+    "result": "fail",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 250,
+    "speech_coverage": 0.66,
+    "mean_confidence": 0.922,
+    "reasons": [
+      "non-speech stretch over 20 s"
+    ]
+  },
   "ted_1283_chris_gerdes_the_future_race_car_150mph_and_no_driver": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -679,6 +1272,15 @@
     "words": 282,
     "speech_coverage": 0.741,
     "mean_confidence": 0.958,
+    "reasons": []
+  },
+  "ted_1286_todd_humphreys_how_to_fool_a_gps": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 310,
+    "speech_coverage": 0.772,
+    "mean_confidence": 0.954,
     "reasons": []
   },
   "ted_1294_vinay_venkatraman_technology_crafts_for_the_digitally_unders": {
@@ -699,6 +1301,24 @@
     "mean_confidence": 0.87,
     "reasons": []
   },
+  "ted_1303_stephen_ritz_a_teacher_growing_green_in_the_south_bronx": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 419,
+    "speech_coverage": 0.866,
+    "mean_confidence": 0.937,
+    "reasons": []
+  },
+  "ted_1308_scilla_elworthy_fighting_with_non_violence": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 275,
+    "speech_coverage": 0.786,
+    "mean_confidence": 0.934,
+    "reasons": []
+  },
   "ted_1313_lisa_kristine_glimpses_of_modern_day_slavery": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -706,6 +1326,15 @@
     "words": 256,
     "speech_coverage": 0.78,
     "mean_confidence": 0.976,
+    "reasons": []
+  },
+  "ted_1314_mark_forsyth_what_s_a_snollygoster_a_short_lesson_in_politic": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 337,
+    "speech_coverage": 0.841,
+    "mean_confidence": 0.938,
     "reasons": []
   },
   "ted_1315_ivan_krastev_can_democracy_exist_without_trust": {
@@ -717,6 +1346,15 @@
     "mean_confidence": 0.945,
     "reasons": []
   },
+  "ted_1320_robert_neuwirth_the_power_of_the_informal_economy": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 327,
+    "speech_coverage": 0.904,
+    "mean_confidence": 0.938,
+    "reasons": []
+  },
   "ted_1328_susan_solomon_the_promise_of_research_with_stem_cells": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -724,6 +1362,24 @@
     "words": 321,
     "speech_coverage": 0.915,
     "mean_confidence": 0.965,
+    "reasons": []
+  },
+  "ted_1332_sarah_jayne_blakemore_the_mysterious_workings_of_the_adolesc": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 404,
+    "speech_coverage": 0.922,
+    "mean_confidence": 0.967,
+    "reasons": []
+  },
+  "ted_1346_amy_cuddy_your_body_language_shapes_who_you_are": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 361,
+    "speech_coverage": 0.84,
+    "mean_confidence": 0.938,
     "reasons": []
   },
   "ted_1350_thomas_p_campbell_weaving_narratives_in_museum_galleries": {
@@ -753,6 +1409,15 @@
     "mean_confidence": 0.88,
     "reasons": []
   },
+  "ted_1385_candy_chang_before_i_die_i_want_to": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 233,
+    "speech_coverage": 0.628,
+    "mean_confidence": 0.964,
+    "reasons": []
+  },
   "ted_1408_don_levy_a_cinematic_journey_through_visual_effects": {
     "result": "fail",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -765,6 +1430,24 @@
       "non-speech stretch over 20 s"
     ]
   },
+  "ted_1412_boghuma_kabisen_titanji_ethical_riddles_in_hiv_research": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 293,
+    "speech_coverage": 0.925,
+    "mean_confidence": 0.96,
+    "reasons": []
+  },
+  "ted_1413_andy_puddicombe_all_it_takes_is_10_mindful_minutes": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 326,
+    "speech_coverage": 0.862,
+    "mean_confidence": 0.949,
+    "reasons": []
+  },
   "ted_1417_richard_weller_could_the_sun_be_good_for_your_heart": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -774,6 +1457,24 @@
     "mean_confidence": 0.944,
     "reasons": []
   },
+  "ted_1422_leslie_morgan_steiner_why_domestic_violence_victims_don_t_le": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 311,
+    "speech_coverage": 0.78,
+    "mean_confidence": 0.954,
+    "reasons": []
+  },
+  "ted_1424_mitch_resnick_let_s_teach_kids_to_code": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 333,
+    "speech_coverage": 0.83,
+    "mean_confidence": 0.939,
+    "reasons": []
+  },
   "ted_1429_tyler_dewitt_hey_science_teachers_make_it_fun": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -781,6 +1482,15 @@
     "words": 268,
     "speech_coverage": 0.804,
     "mean_confidence": 0.961,
+    "reasons": []
+  },
+  "ted_1439_keith_chen_could_your_language_affect_your_ability_to_save_m": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 376,
+    "speech_coverage": 0.857,
+    "mean_confidence": 0.96,
     "reasons": []
   },
   "ted_1463_jessica_green_good_germs_make_healthy_buildings": {
@@ -810,6 +1520,24 @@
     "mean_confidence": 0.961,
     "reasons": []
   },
+  "ted_1487_jennifer_healey_if_cars_could_talk_accidents_might_be_avoida": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 350,
+    "speech_coverage": 0.744,
+    "mean_confidence": 0.948,
+    "reasons": []
+  },
+  "ted_1494_timothy_bartik_the_economic_case_for_preschool": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 350,
+    "speech_coverage": 0.861,
+    "mean_confidence": 0.951,
+    "reasons": []
+  },
   "ted_1498_pearl_arredondo_my_story_from_gangland_daughter_to_star_teac": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -826,6 +1554,15 @@
     "words": 322,
     "speech_coverage": 0.799,
     "mean_confidence": 0.946,
+    "reasons": []
+  },
+  "ted_1516_lisa_bu_how_books_can_open_your_mind": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 256,
+    "speech_coverage": 0.824,
+    "mean_confidence": 0.937,
     "reasons": []
   },
   "ted_1527_didier_sornette_how_we_can_predict_the_next_financial_crisis": {
@@ -853,6 +1590,15 @@
     "words": 373,
     "speech_coverage": 0.944,
     "mean_confidence": 0.953,
+    "reasons": []
+  },
+  "ted_1563_saki_mafundikwa_ingenuity_and_elegance_in_ancient_african_al": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 254,
+    "speech_coverage": 0.865,
+    "mean_confidence": 0.936,
     "reasons": []
   },
   "ted_1568_russell_foster_why_do_we_sleep": {
@@ -891,6 +1637,24 @@
     "mean_confidence": 0.953,
     "reasons": []
   },
+  "ted_1592_amy_webb_how_i_hacked_online_dating": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 383,
+    "speech_coverage": 0.821,
+    "mean_confidence": 0.942,
+    "reasons": []
+  },
+  "ted_1593_fabian_oefner_psychedelic_science": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 233,
+    "speech_coverage": 0.665,
+    "mean_confidence": 0.951,
+    "reasons": []
+  },
   "ted_1594_jason_pontin_can_technology_solve_our_big_problems": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -898,6 +1662,24 @@
     "words": 268,
     "speech_coverage": 0.869,
     "mean_confidence": 0.966,
+    "reasons": []
+  },
+  "ted_1595_michael_porter_why_business_can_be_good_at_solving_social_pr": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 238,
+    "speech_coverage": 0.71,
+    "mean_confidence": 0.957,
+    "reasons": []
+  },
+  "ted_1596_michael_sandel_why_we_shouldn_t_trust_markets_with_our_civic": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 306,
+    "speech_coverage": 0.813,
+    "mean_confidence": 0.938,
     "reasons": []
   },
   "ted_1598_trita_parsi_iran_and_israel_peace_is_possible": {
@@ -954,6 +1736,15 @@
     "mean_confidence": 0.952,
     "reasons": []
   },
+  "ted_1642_stephen_cave_the_4_stories_we_tell_ourselves_about_death": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 336,
+    "speech_coverage": 0.849,
+    "mean_confidence": 0.954,
+    "reasons": []
+  },
   "ted_1647_krista_donaldson_the_80_prosthetic_knee_that_s_changing_live": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -979,6 +1770,15 @@
     "words": 268,
     "speech_coverage": 0.754,
     "mean_confidence": 0.953,
+    "reasons": []
+  },
+  "ted_1653_roger_stein_a_bold_new_way_to_fund_drug_research": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 450,
+    "speech_coverage": 0.799,
+    "mean_confidence": 0.936,
     "reasons": []
   },
   "ted_1658_mark_kendall_demo_a_needle_free_vaccine_patch_that_s_safer_a": {
@@ -1026,6 +1826,33 @@
     "mean_confidence": 0.958,
     "reasons": []
   },
+  "ted_1684_ash_beckham_we_re_all_hiding_something_let_s_find_the_courag": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 350,
+    "speech_coverage": 0.79,
+    "mean_confidence": 0.943,
+    "reasons": []
+  },
+  "ted_1688_henry_lin_what_we_can_learn_from_galaxies_far_far_away": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 344,
+    "speech_coverage": 0.831,
+    "mean_confidence": 0.964,
+    "reasons": []
+  },
+  "ted_1690_mary_lou_jepsen_could_future_devices_read_images_from_our_br": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 325,
+    "speech_coverage": 0.888,
+    "mean_confidence": 0.976,
+    "reasons": []
+  },
   "ted_1696_anne_marie_slaughter_can_we_all_have_it_all": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1033,6 +1860,24 @@
     "words": 273,
     "speech_coverage": 0.871,
     "mean_confidence": 0.968,
+    "reasons": []
+  },
+  "ted_1698_carin_bondar_the_birds_and_the_bees_are_just_the_beginning": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 324,
+    "speech_coverage": 0.848,
+    "mean_confidence": 0.953,
+    "reasons": []
+  },
+  "ted_1708_ed_yong_suicidal_wasps_zombie_roaches_and_other_tales_of_par": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 328,
+    "speech_coverage": 0.896,
+    "mean_confidence": 0.96,
     "reasons": []
   },
   "ted_1719_louie_schwartzberg_hidden_miracles_of_the_natural_world": {
@@ -1044,6 +1889,15 @@
     "mean_confidence": 0.96,
     "reasons": []
   },
+  "ted_1725_jeremy_kasdin_the_flower_shaped_starshade_that_might_help_us": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 423,
+    "speech_coverage": 0.905,
+    "mean_confidence": 0.965,
+    "reasons": []
+  },
   "ted_1735_gavin_schmidt_the_emergent_patterns_of_climate_change": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1051,6 +1905,15 @@
     "words": 300,
     "speech_coverage": 0.825,
     "mean_confidence": 0.969,
+    "reasons": []
+  },
+  "ted_1737_mellody_hobson_color_blind_or_color_brave": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 329,
+    "speech_coverage": 0.85,
+    "mean_confidence": 0.972,
     "reasons": []
   },
   "ted_1742_william_black_how_to_rob_a_bank_from_the_inside_that_is": {
@@ -1080,6 +1943,15 @@
     "mean_confidence": 0.97,
     "reasons": []
   },
+  "ted_1781_george_takei_why_i_love_a_country_that_once_betrayed_me": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 242,
+    "speech_coverage": 0.854,
+    "mean_confidence": 0.97,
+    "reasons": []
+  },
   "ted_1784_renata_salecl_our_unhealthy_obsession_with_choice": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1087,6 +1959,24 @@
     "words": 275,
     "speech_coverage": 0.854,
     "mean_confidence": 0.943,
+    "reasons": []
+  },
+  "ted_1787_david_chalmers_how_do_you_explain_consciousness": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 275,
+    "speech_coverage": 0.792,
+    "mean_confidence": 0.964,
+    "reasons": []
+  },
+  "ted_1788_nikolai_begg_a_tool_to_fix_one_of_the_most_dangerous_moments": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 363,
+    "speech_coverage": 0.782,
+    "mean_confidence": 0.97,
     "reasons": []
   },
   "ted_1797_talithia_williams_own_your_body_s_data": {
@@ -1107,6 +1997,15 @@
     "mean_confidence": 0.975,
     "reasons": []
   },
+  "ted_1815_colin_grant_the_son_of_a_difficult_father": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 327,
+    "speech_coverage": 0.782,
+    "mean_confidence": 0.925,
+    "reasons": []
+  },
   "ted_1832_gail_reed_where_to_train_the_world_s_doctors_cuba": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1123,6 +2022,15 @@
     "words": 244,
     "speech_coverage": 0.833,
     "mean_confidence": 0.953,
+    "reasons": []
+  },
+  "ted_1849_marc_abrahams_a_science_award_that_makes_you_laugh_then_thin": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 313,
+    "speech_coverage": 0.835,
+    "mean_confidence": 0.963,
     "reasons": []
   },
   "ted_1850_kimberley_motley_how_i_defend_the_rule_of_law": {
@@ -1161,6 +2069,15 @@
     "mean_confidence": 0.965,
     "reasons": []
   },
+  "ted_1883_verna_myers_how_to_overcome_our_biases_walk_boldly_toward_th": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 305,
+    "speech_coverage": 0.91,
+    "mean_confidence": 0.949,
+    "reasons": []
+  },
   "ted_1886_bruno_torturra_got_a_smartphone_start_broadcasting": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1177,6 +2094,15 @@
     "words": 412,
     "speech_coverage": 0.823,
     "mean_confidence": 0.907,
+    "reasons": []
+  },
+  "ted_1903_miguel_nicolelis_brain_to_brain_communication_has_arrived_ho": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 299,
+    "speech_coverage": 0.867,
+    "mean_confidence": 0.925,
     "reasons": []
   },
   "ted_1904_severine_autesserre_to_solve_mass_violence_look_to_locals": {
@@ -1224,6 +2150,15 @@
     "mean_confidence": 0.946,
     "reasons": []
   },
+  "ted_1942_anand_giridharadas_a_tale_of_two_americas_and_the_mini_mart_": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 226,
+    "speech_coverage": 0.749,
+    "mean_confidence": 0.962,
+    "reasons": []
+  },
   "ted_1943_dave_isay_everyone_around_you_has_a_story_the_world_needs_to": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1242,6 +2177,24 @@
     "mean_confidence": 0.943,
     "reasons": []
   },
+  "ted_1956_kailash_satyarthi_how_to_make_peace_get_angry": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 204,
+    "speech_coverage": 0.71,
+    "mean_confidence": 0.937,
+    "reasons": []
+  },
+  "ted_1964_nizar_ibrahim_how_we_unearthed_the_spinosaurus": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 306,
+    "speech_coverage": 0.787,
+    "mean_confidence": 0.968,
+    "reasons": []
+  },
   "ted_1969_pamela_ronald_the_case_for_engineering_our_food": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1249,6 +2202,15 @@
     "words": 257,
     "speech_coverage": 0.814,
     "mean_confidence": 0.978,
+    "reasons": []
+  },
+  "ted_1988_laura_schulz_the_surprisingly_logical_minds_of_babies": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 294,
+    "speech_coverage": 0.671,
+    "mean_confidence": 0.963,
     "reasons": []
   },
   "ted_1997_margaret_heffernan_why_it_s_time_to_forget_the_pecking_order": {
@@ -1287,6 +2249,24 @@
     "mean_confidence": 0.966,
     "reasons": []
   },
+  "ted_2005_dame_ellen_macarthur_the_surprising_thing_i_learned_sailing_": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 340,
+    "speech_coverage": 0.764,
+    "mean_confidence": 0.971,
+    "reasons": []
+  },
+  "ted_2009_rajiv_maheswaran_the_math_behind_basketball_s_wildest_moves": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 381,
+    "speech_coverage": 0.865,
+    "mean_confidence": 0.966,
+    "reasons": []
+  },
   "ted_2014_aspen_baker_a_better_way_to_talk_about_abortion": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1303,6 +2283,33 @@
     "words": 269,
     "speech_coverage": 0.757,
     "mean_confidence": 0.975,
+    "reasons": []
+  },
+  "ted_2027_alix_generous_how_i_learned_to_communicate_my_inner_life_wit": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 302,
+    "speech_coverage": 0.791,
+    "mean_confidence": 0.924,
+    "reasons": []
+  },
+  "ted_2031_dustin_yellin_a_journey_through_the_mind_of_an_artist": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 387,
+    "speech_coverage": 0.821,
+    "mean_confidence": 0.937,
+    "reasons": []
+  },
+  "ted_2041_barry_schwartz_the_way_we_think_about_work_is_broken": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 302,
+    "speech_coverage": 0.916,
+    "mean_confidence": 0.974,
     "reasons": []
   },
   "ted_2046_michael_kimmel_why_gender_equality_is_good_for_everyone_men_": {
@@ -1323,6 +2330,15 @@
     "mean_confidence": 0.925,
     "reasons": []
   },
+  "ted_2051_mary_robinson_why_climate_change_is_a_threat_to_human_rights": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 268,
+    "speech_coverage": 0.883,
+    "mean_confidence": 0.974,
+    "reasons": []
+  },
   "ted_2055_mac_stone_stunning_photos_of_the_endangered_everglades": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1341,6 +2357,15 @@
     "mean_confidence": 0.97,
     "reasons": []
   },
+  "ted_2060_neri_oxman_design_at_the_intersection_of_technology_and_biol": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 283,
+    "speech_coverage": 0.82,
+    "mean_confidence": 0.98,
+    "reasons": []
+  },
   "ted_2069_jennifer_doudna_we_can_now_edit_our_dna_but_let_s_do_it_wise": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1348,6 +2373,24 @@
     "words": 282,
     "speech_coverage": 0.918,
     "mean_confidence": 0.974,
+    "reasons": []
+  },
+  "ted_2076_daniel_levitin_how_to_stay_calm_when_you_know_you_ll_be_stre": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 377,
+    "speech_coverage": 0.881,
+    "mean_confidence": 0.964,
+    "reasons": []
+  },
+  "ted_2082_jenni_chang_and_lisa_dazols_this_is_what_lgbt_life_is_like_a": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 313,
+    "speech_coverage": 0.73,
+    "mean_confidence": 0.954,
     "reasons": []
   },
   "ted_2086_josh_luber_why_sneakers_are_a_great_investment": {
@@ -1368,6 +2411,15 @@
     "mean_confidence": 0.969,
     "reasons": []
   },
+  "ted_2099_danit_peleg_forget_shopping_soon_you_ll_download_your_new_cl": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 348,
+    "speech_coverage": 0.859,
+    "mean_confidence": 0.947,
+    "reasons": []
+  },
   "ted_2114_james_veitch_this_is_what_happens_when_you_reply_to_spam_ema": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1375,6 +2427,15 @@
     "words": 298,
     "speech_coverage": 0.491,
     "mean_confidence": 0.879,
+    "reasons": []
+  },
+  "ted_2126_tania_simoncelli_should_you_be_able_to_patent_a_human_gene": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 306,
+    "speech_coverage": 0.811,
+    "mean_confidence": 0.959,
     "reasons": []
   },
   "ted_2132_pardis_sabeti_how_we_ll_fight_the_next_deadly_virus": {
@@ -1404,6 +2465,24 @@
     "mean_confidence": 0.949,
     "reasons": []
   },
+  "ted_2136_gregory_heyworth_how_i_m_discovering_the_secrets_of_ancient_": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 325,
+    "speech_coverage": 0.847,
+    "mean_confidence": 0.97,
+    "reasons": []
+  },
+  "ted_2138_dorothy_roberts_the_problem_with_race_based_medicine": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 196,
+    "speech_coverage": 0.823,
+    "mean_confidence": 0.95,
+    "reasons": []
+  },
   "ted_2139_jocelyne_bloch_the_brain_may_be_able_to_repair_itself_with_h": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1411,6 +2490,24 @@
     "words": 302,
     "speech_coverage": 0.848,
     "mean_confidence": 0.95,
+    "reasons": []
+  },
+  "ted_2153_travis_kalanick_uber_s_plan_to_get_more_people_into_fewer_ca": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 272,
+    "speech_coverage": 0.791,
+    "mean_confidence": 0.971,
+    "reasons": []
+  },
+  "ted_2155_caleb_harper_this_computer_will_grow_your_food_in_the_future": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 386,
+    "speech_coverage": 0.823,
+    "mean_confidence": 0.938,
     "reasons": []
   },
   "ted_2161_tim_urban_inside_the_mind_of_a_master_procrastinator": {
@@ -1440,6 +2537,15 @@
     "mean_confidence": 0.962,
     "reasons": []
   },
+  "ted_2175_haley_van_dyck_how_a_start_up_in_the_white_house_is_changing": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 351,
+    "speech_coverage": 0.845,
+    "mean_confidence": 0.966,
+    "reasons": []
+  },
   "ted_2176_parag_khanna_how_megacities_are_changing_the_map_of_the_worl": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1458,6 +2564,15 @@
     "mean_confidence": 0.939,
     "reasons": []
   },
+  "ted_2185_mary_norris_the_nit_picking_glory_of_the_new_yorker_s_comma_": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 268,
+    "speech_coverage": 0.797,
+    "mean_confidence": 0.907,
+    "reasons": []
+  },
   "ted_2186_christiana_figueres_the_inside_story_of_the_paris_climate_ag": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1465,6 +2580,24 @@
     "words": 250,
     "speech_coverage": 0.829,
     "mean_confidence": 0.977,
+    "reasons": []
+  },
+  "ted_2191_kenneth_lacovara_hunting_for_dinosaurs_showed_me_our_place_i": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 310,
+    "speech_coverage": 0.789,
+    "mean_confidence": 0.946,
+    "reasons": []
+  },
+  "ted_2202_jennifer_kahn_gene_editing_can_now_change_an_entire_species_": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 349,
+    "speech_coverage": 0.755,
+    "mean_confidence": 0.98,
     "reasons": []
   },
   "ted_2205_sangeeta_bhatia_this_tiny_particle_could_roam_your_body_to_f": {
@@ -1476,6 +2609,24 @@
     "mean_confidence": 0.972,
     "reasons": []
   },
+  "ted_2220_cedric_villani_what_s_so_sexy_about_math": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 295,
+    "speech_coverage": 0.84,
+    "mean_confidence": 0.959,
+    "reasons": []
+  },
+  "ted_2224_negin_farsad_a_highly_scientific_taxonomy_of_haters": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 334,
+    "speech_coverage": 0.837,
+    "mean_confidence": 0.946,
+    "reasons": []
+  },
   "ted_2226_jamila_raqib_the_secret_to_effective_nonviolent_resistance": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1483,6 +2634,24 @@
     "words": 277,
     "speech_coverage": 0.729,
     "mean_confidence": 0.944,
+    "reasons": []
+  },
+  "ted_2229_tristan_harris_how_better_tech_could_protect_us_from_distrac": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 310,
+    "speech_coverage": 0.824,
+    "mean_confidence": 0.966,
+    "reasons": []
+  },
+  "ted_2234_tom_hulme_what_can_we_learn_from_shortcuts": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 328,
+    "speech_coverage": 0.813,
+    "mean_confidence": 0.972,
     "reasons": []
   },
   "ted_2235_wanda_diaz_merced_how_a_blind_astronomer_found_a_way_to_hear": {
@@ -1521,6 +2690,15 @@
     "mean_confidence": 0.959,
     "reasons": []
   },
+  "ted_2253_suzanne_simard_how_trees_talk_to_each_other": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 317,
+    "speech_coverage": 0.797,
+    "mean_confidence": 0.932,
+    "reasons": []
+  },
   "ted_2255_martin_reeves_how_to_build_a_business_that_lasts_100_years": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1548,6 +2726,15 @@
     "mean_confidence": 0.97,
     "reasons": []
   },
+  "ted_2280_michael_shellenberger_how_fear_of_nuclear_power_is_hurting_t": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 388,
+    "speech_coverage": 0.848,
+    "mean_confidence": 0.959,
+    "reasons": []
+  },
   "ted_2282_abigail_marsh_why_some_people_are_more_altruistic_than_other": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1555,6 +2742,15 @@
     "words": 329,
     "speech_coverage": 0.817,
     "mean_confidence": 0.974,
+    "reasons": []
+  },
+  "ted_2301_melissa_walker_art_can_heal_ptsd_s_invisible_wounds": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 274,
+    "speech_coverage": 0.828,
+    "mean_confidence": 0.964,
     "reasons": []
   },
   "ted_2305_todd_coleman_a_temporary_tattoo_that_brings_hospital_care_to": {
@@ -1593,6 +2789,15 @@
     "mean_confidence": 0.969,
     "reasons": []
   },
+  "ted_2326_bettina_warburg_how_the_blockchain_will_radically_transform_": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 283,
+    "speech_coverage": 0.843,
+    "mean_confidence": 0.979,
+    "reasons": []
+  },
   "ted_2341_elizabeth_lesser_say_your_truths_and_seek_them_in_others": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1600,6 +2805,15 @@
     "words": 258,
     "speech_coverage": 0.863,
     "mean_confidence": 0.978,
+    "reasons": []
+  },
+  "ted_2342_veerle_provoost_do_kids_think_of_sperm_donors_as_family": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 263,
+    "speech_coverage": 0.766,
+    "mean_confidence": 0.964,
     "reasons": []
   },
   "ted_2345_rebecca_brachman_could_a_drug_prevent_depression_and_ptsd": {
@@ -1620,6 +2834,24 @@
     "mean_confidence": 0.978,
     "reasons": []
   },
+  "ted_2348_david_autor_why_are_there_still_so_many_jobs": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 286,
+    "speech_coverage": 0.806,
+    "mean_confidence": 0.956,
+    "reasons": []
+  },
+  "ted_2359_dan_bricklin_meet_the_inventor_of_the_electronic_spreadsheet": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 335,
+    "speech_coverage": 0.863,
+    "mean_confidence": 0.96,
+    "reasons": []
+  },
   "ted_2368_caleb_barlow_where_is_cybercrime_really_coming_from": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1627,6 +2859,15 @@
     "words": 266,
     "speech_coverage": 0.832,
     "mean_confidence": 0.957,
+    "reasons": []
+  },
+  "ted_2369_deeyah_khan_what_we_don_t_know_about_europe_s_muslim_kids": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 314,
+    "speech_coverage": 0.849,
+    "mean_confidence": 0.958,
     "reasons": []
   },
   "ted_2378_joshua_smith_new_nanotech_to_catch_cancer_early": {
@@ -1665,6 +2906,15 @@
     "mean_confidence": 0.943,
     "reasons": []
   },
+  "ted_2399_caroline_paul_to_raise_brave_girls_encourage_adventure": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 321,
+    "speech_coverage": 0.838,
+    "mean_confidence": 0.98,
+    "reasons": []
+  },
   "ted_2404_carrie_nugent_adventures_of_an_asteroid_hunter": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1681,6 +2931,24 @@
     "words": 242,
     "speech_coverage": 0.796,
     "mean_confidence": 0.727,
+    "reasons": []
+  },
+  "ted_2416_michael_botticelli_addiction_is_a_disease_we_should_treat_it": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 296,
+    "speech_coverage": 0.773,
+    "mean_confidence": 0.97,
+    "reasons": []
+  },
+  "ted_2422_katie_bouman_what_does_a_black_hole_look_like": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 374,
+    "speech_coverage": 0.85,
+    "mean_confidence": 0.975,
     "reasons": []
   },
   "ted_2424_david_r_williams_how_racism_makes_us_sick": {
@@ -1737,6 +3005,42 @@
     "mean_confidence": 0.968,
     "reasons": []
   },
+  "ted_2445_karim_abouelnaga_a_summer_school_kids_actually_want_to_atten": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 352,
+    "speech_coverage": 0.783,
+    "mean_confidence": 0.973,
+    "reasons": []
+  },
+  "ted_2447_robert_sapolsky_the_biology_of_our_best_and_worst_selves": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 309,
+    "speech_coverage": 0.878,
+    "mean_confidence": 0.967,
+    "reasons": []
+  },
+  "ted_2451_stuart_russell_how_ai_might_make_us_better_people": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 350,
+    "speech_coverage": 0.792,
+    "mean_confidence": 0.965,
+    "reasons": []
+  },
+  "ted_2456_rutger_bregman_poverty_isn_t_a_lack_of_character_it_s_a_lack": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 314,
+    "speech_coverage": 0.751,
+    "mean_confidence": 0.969,
+    "reasons": []
+  },
   "ted_2481_cheyenne_cochrane_a_celebration_of_natural_hair": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1755,6 +3059,15 @@
     "mean_confidence": 0.954,
     "reasons": []
   },
+  "ted_2483_manu_prakash_lifesaving_scientific_tools_made_of_paper": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 323,
+    "speech_coverage": 0.785,
+    "mean_confidence": 0.962,
+    "reasons": []
+  },
   "ted_2489_anil_seth_how_your_brain_hallucinates_your_conscious_reality": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1764,6 +3077,15 @@
     "mean_confidence": 0.969,
     "reasons": []
   },
+  "ted_2492_susan_robinson_how_i_fail_at_being_disabled": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 226,
+    "speech_coverage": 0.714,
+    "mean_confidence": 0.957,
+    "reasons": []
+  },
   "ted_2499_titus_kaphar_can_art_amend_history": {
     "result": "pass",
     "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
@@ -1771,6 +3093,15 @@
     "words": 259,
     "speech_coverage": 0.643,
     "mean_confidence": 0.947,
+    "reasons": []
+  },
+  "ted_2502_joseph_redmon_how_a_computer_learns_to_recognize_objects_ins": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 304,
+    "speech_coverage": 0.771,
+    "mean_confidence": 0.972,
     "reasons": []
   },
   "ted_2510_manoush_zomorodi_how_boredom_can_lead_to_your_most_brilliant": {
@@ -1789,6 +3120,15 @@
     "words": 304,
     "speech_coverage": 0.861,
     "mean_confidence": 0.96,
+    "reasons": []
+  },
+  "ted_2523_niki_okuk_when_workers_own_companies_the_economy_is_more_res": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 341,
+    "speech_coverage": 0.821,
+    "mean_confidence": 0.961,
     "reasons": []
   },
   "ted_2526_noriko_arai_can_a_robot_pass_a_university_entrance_exam": {
@@ -1825,6 +3165,15 @@
     "words": 295,
     "speech_coverage": 0.808,
     "mean_confidence": 0.974,
+    "reasons": []
+  },
+  "ted_2548_theo_e_j_wilson_a_black_man_goes_undercover_in_the_alt_right": {
+    "result": "pass",
+    "by": "tools/ted_ratings_corpus.py rule C1 (automated)",
+    "date": "2026-11-28",
+    "words": 271,
+    "speech_coverage": 0.73,
+    "mean_confidence": 0.949,
     "reasons": []
   }
 }
