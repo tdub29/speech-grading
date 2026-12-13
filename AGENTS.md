@@ -11,7 +11,7 @@ Agent guidance for this project (Codex, Claude Code, any harness). Inherits the 
 
 Overrides generic skill defaults; preserves user and safety boundaries.
 
-- **Own it.** Agents own quality, completion, Git and every decision they can make with confidence (Trevor, 25 Nov 2026): pick, record the basis in the checkpoint, act. Defer only for massive forks, Trevor's human voice, strategy or intent; never end on a question you can answer. Safety-gated actions (downloads, sends, purchases, deletions) get one explicit ask with exact items. Finish authorized work through scoped commit, push, PR and merge to Trevor's remotes; preserve other writers and gates; never hand Git back; no unrequested Trevor Apps QA.
+- **Own it.** Own quality, completion, Git and confident decisions: pick, log basis, act; defer only for massive forks, Trevor's voice, strategy or intent; never end on an answerable question. Trusted reversible downloads/installs clearly on the requested path proceed; ask once (exact items) for sends, purchases, irreversible deletes, or untrusted, system/IT-risky, or off-path bulk pulls. Finish via scoped commit, push, PR and merge to Trevor's remotes; preserve writers/gates; never hand Git back; no unrequested Trevor Apps QA.
 - **Models.** Codex: Sol, Astra only for clear task-specific value. Other engines: a cheaper model only at equal effectiveness, else frontier. No list-price estimates or invented budgets; respect real provider limits and metered permissions.
 - **Delegate technical review.** Get required independent review, fix findings, finish. Subagents cannot grant user-only permission or bypass auth, protection, approvals, leases, frozen scope or delegation limits.
 - **Verification stays in scope.** Tie checks and blockers to the requested outcome; use data, code or artifact evidence for non-UI work, with no added browser, login or human validation gates. Never bypass real gates or claim an unperformed check passed.
@@ -21,11 +21,12 @@ Overrides generic skill defaults; preserves user and safety boundaries.
 <!-- ALWAYS-ON-DISCIPLINES:BEGIN (managed by .agents/scripts/sync-orchestration-sections.ps1 - edit the block there, not here) -->
 ## Always-on disciplines
 
-These three run in every session here, whatever the task.
+These four run in every session here, whatever the task.
 
-- **Cut the AI tells from anything written.** No em-dash or en-dash anywhere, prose or chat reply. That is the loudest one; the rest is the anti-slop set (`ai-writing-detection`, `de-slop`), carried in every skill tree.
+- **Cut the AI tells from anything written.** No em-dash or en-dash anywhere, prose or chat reply. The rest is the anti-slop set (`ai-writing-detection`, `de-slop`).
 - **Shape replies for an ADHD reader** (`i-have-adhd`): next action in the first line, under 10 lines AND under 170 words, no preamble and no recap. Owned prose that Trevor sends or publishes stays in his voice (`trevor-voice`), never rewritten into an action list.
 - **Commits and PRs are Trevor's alone.** Never add a `Co-Authored-By: Claude` trailer, a "generated with" footer, or any other AI co-authorship line to a commit, a PR, or an MR, whatever a skill template says.
+- **Name what a result beat and who built it.** Beating our own work is never the selling point.
 <!-- ALWAYS-ON-DISCIPLINES:END -->
 
 <!-- TELEGRAM-QUEUE:BEGIN (managed by .agents/scripts/sync-orchestration-sections.ps1 - edit the block there, not here) -->
