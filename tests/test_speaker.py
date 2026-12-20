@@ -75,7 +75,10 @@ def test_transcript_filter_by_speaker_no_labels_raises():
     assert "has no speaker labels" in str(exc_info.value)
 
 
-def test_cli_speaker_option(tmp_path):
+def test_cli_speaker_option(tmp_path, monkeypatch):
+    from speech_grading import config
+
+    monkeypatch.setitem(config.DEFAULT_THRESHOLDS, "min_words", 0)  # tiny fixture
     data = {
         "words": [
             {"text": "Hello", "start": 0.0, "end": 0.4, "confidence": 0.95, "speaker": "Alice"},

@@ -282,11 +282,6 @@ def _text_words(text: str) -> list[Word]:
     return words
 
 
-def dump_report_json(report: Report, path: str) -> None:
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(report.model_dump_json(indent=2))
-
-
 def _median(values: list[float]) -> float:
     if not values:
         return 0.0
@@ -409,14 +404,6 @@ def derive_transcript_fields(t: Transcript) -> Transcript:
         sentences.append((start_idx, len(words) - 1))
     t.sentences = sentences
     return t
-
-
-def sentence_index_of(t: Transcript, word_index: int) -> int:
-    """Return the index into t.sentences containing ``word_index`` (or -1)."""
-    for si, (a, b) in enumerate(t.sentences):
-        if a <= word_index <= b:
-            return si
-    return -1
 
 
 def is_sentence_initial(t: Transcript, word_index: int) -> bool:

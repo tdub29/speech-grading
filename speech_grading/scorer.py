@@ -24,9 +24,6 @@ from .schema import DimensionScore, Finding, Report, Transcript
 
 _BAND_POINTS = {"excellent": 100.0, "good": 82.0, "fair": 58.0, "poor": 28.0}
 
-# Dimensions measured by leaf modules and supplied via dim_scores.
-_MEASURED = ("pace", "vocabulary", "readability", "prosody")
-
 
 def _per_minute(count: float, minutes: float) -> float:
     return count / minutes if minutes > 0 else 0.0

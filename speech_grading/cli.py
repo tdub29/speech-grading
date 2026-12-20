@@ -216,6 +216,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"orator: error: {e}", file=sys.stderr)
         return 2
 
+    min_words = cfg.thresholds.get("min_words", 20)
+    if not args.group and t.total_words < min_words:  # an empty file used to grade 91.4 "excellent"
+        print(f"orator: error: {t.total_words} words is too short to grade (need {min_words})", file=sys.stderr)
+        return 2
+
     if args.group:
         return _run_group(args, cfg, t)
 

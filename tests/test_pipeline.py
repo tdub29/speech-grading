@@ -143,9 +143,20 @@ def test_add_visual_merges_findings_and_writes_rows(monkeypatch, tmp_path, sampl
 
 
 
-def test_cli_speaker_end_to_end_ignores_other_turn(tmp_path):
-    import json
+def test_cli_refuses_too_short_input(tmp_path, capsys):
     from speech_grading import cli
+
+    src = tmp_path / "empty.txt"
+    src.write_text("", encoding="utf-8")
+    assert cli.main([str(src)]) == 2  # used to grade 91.4 "excellent"
+    assert "too short to grade" in capsys.readouterr().err
+
+
+def test_cli_speaker_end_to_end_ignores_other_turn(tmp_path, monkeypatch):
+    import json
+    from speech_grading import cli, config
+
+    monkeypatch.setitem(config.DEFAULT_THRESHOLDS, "min_words", 0)  # tiny fixture
 
     words = [{"text": f"w{i}", "start": i * 0.3, "end": i * 0.3 + 0.25, "speaker": "A"} for i in range(4)]
     words += [{"text": "long", "start": 1.5, "end": 5.9, "speaker": "B"}]

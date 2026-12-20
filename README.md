@@ -53,7 +53,7 @@ orator tests/fixtures/sample_transcript.json --offline --html report.html
 orator answer.txt --html report.html
 ```
 
-Plain-text transcripts skip timing-only dimensions (pace, pauses) automatically and redistribute their weight across the remaining dimensions.
+Plain-text transcripts skip timing-only dimensions (pace, pauses) automatically and redistribute their weight across the remaining dimensions. Inputs under 20 words (`min_words`) are refused rather than graded.
 
 ### 2. Grade an audio file (requires `asr` and `acoustic` extras)
 
@@ -83,7 +83,7 @@ orator answer.txt --wordchoice-json answer.txt.llm-response.json --html report.h
 orator talk.mp4 --mode zoom --html report.html
 ```
 
-For video, orator pulls a 16 kHz WAV out with ffmpeg (PATH, else `Fantasy Golf App/tools/video/bin`) for ASR and prosody, and tracks smile, gaze, chin pitch and hand-to-face contact.
+For video, orator pulls a 16 kHz WAV out with ffmpeg (on PATH) for ASR and prosody, and tracks smile, gaze, chin pitch and hand-to-face contact.
 
 Open `report.html` to view the overall score, dimension breakdown, and inline-highlighted transcript. A static sample output is checked in at [sample report](examples/sample_report.html).
 

@@ -1,12 +1,12 @@
 {
-  "overall_score": 53.0,
+  "overall_score": 63.9,
   "dimensions": [
     {
       "dimension": "fillers",
       "raw": 14.04,
       "band": "poor",
       "points": 28.0,
-      "weight": 0.2045,
+      "weight": 0.20454545454545453,
       "findings": [
         {
           "kind": "filler",
@@ -120,36 +120,27 @@
     {
       "dimension": "pace",
       "raw": 140.33647927780058,
-      "band": "good",
-      "points": 50.0,
-      "weight": 0.1364,
+      "band": "excellent",
+      "points": 100.0,
+      "weight": 0.13636363636363635,
       "findings": [],
       "detail": {
         "wpm": 140.33647927780058,
+        "wall_clock_wpm": 140.33647927780058,
         "articulation_wpm": 220.07722007722006,
-        "consistency": 36.98648401781386,
-        "n_windows": 3
+        "articulation_sps": 4.037,
+        "consistency": 13.281837160751564,
+        "n_windows": 2,
+        "pace_drift_wpm": -26.56
       }
     },
     {
       "dimension": "pauses",
-      "raw": 5.91,
-      "band": "poor",
-      "points": 28.0,
-      "weight": 0.1364,
+      "raw": 3.45,
+      "band": "fair",
+      "points": 58.0,
+      "weight": 0.13636363636363635,
       "findings": [
-        {
-          "kind": "long_pause",
-          "word_index": 45,
-          "span": null,
-          "start": 18.02,
-          "end": 19.37,
-          "original": "(pause 1.35s)",
-          "suggestion": null,
-          "rationale": "Long mid-clause pause (awkward)",
-          "score": 1.0,
-          "source": "rule"
-        },
         {
           "kind": "repetition",
           "word_index": 20,
@@ -182,9 +173,10 @@
         }
       ],
       "detail": {
-        "long_pauses": 1,
+        "long_pauses": 0,
+        "midclause_pauses": 0,
         "repetitions": 2,
-        "disfluency_per_minute": 5.91
+        "disfluency_per_minute": 3.45
       }
     },
     {
@@ -192,7 +184,7 @@
       "raw": 0.54,
       "band": "good",
       "points": 82.0,
-      "weight": 0.2045,
+      "weight": 0.20454545454545453,
       "findings": [
         {
           "kind": "tripped_up",
@@ -219,14 +211,16 @@
       "raw": 0.795,
       "band": "good",
       "points": 82.0,
-      "weight": 0.1364,
+      "weight": 0.13636363636363635,
       "findings": [],
       "detail": {
         "mattr": 0.795,
         "mtld": 75.81000000000002,
         "ttr": 0.7894736842105263,
         "unique": 45,
-        "total": 57
+        "total": 57,
+        "signpost_count": 0,
+        "signpost_rate_per_100w": 0.0
       }
     },
     {
@@ -234,7 +228,7 @@
       "raw": 14.04,
       "band": "poor",
       "points": 28.0,
-      "weight": 0.1136,
+      "weight": 0.11363636363636365,
       "findings": [
         {
           "kind": "hedge",
@@ -349,13 +343,18 @@
       "raw": 4.055350877192982,
       "band": "fair",
       "points": 80.0,
-      "weight": 0.0682,
+      "weight": 0.06818181818181818,
       "findings": [],
       "detail": {
         "flesch_reading_ease": 82.90828947368422,
         "flesch_kincaid_grade": 4.055350877192982,
         "smog_index": 7.793537801064561,
-        "gunning_fog": 6.60701754385965
+        "gunning_fog": 6.60701754385965,
+        "sentence_count": 6,
+        "mean_sentence_words": 9.5,
+        "sentence_length_stdev": 1.98,
+        "question_count": 0,
+        "question_rate": 0.0
       }
     }
   ],
@@ -562,18 +561,6 @@
       "source": "lexicon"
     },
     {
-      "kind": "long_pause",
-      "word_index": 45,
-      "span": null,
-      "start": 18.02,
-      "end": 19.37,
-      "original": "(pause 1.35s)",
-      "suggestion": null,
-      "rationale": "Long mid-clause pause (awkward)",
-      "score": 1.0,
-      "source": "rule"
-    },
-    {
       "kind": "weak_word",
       "word_index": 45,
       "span": null,
@@ -711,7 +698,8 @@
         "end": 0.25,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "so"
+        "normalized": "so",
+        "speaker": null
       },
       {
         "text": "um,",
@@ -719,7 +707,8 @@
         "end": 1.0,
         "confidence": 0.55,
         "is_filled_pause": false,
-        "normalized": "um"
+        "normalized": "um",
+        "speaker": null
       },
       {
         "text": "today",
@@ -727,7 +716,8 @@
         "end": 1.55,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "today"
+        "normalized": "today",
+        "speaker": null
       },
       {
         "text": "I",
@@ -735,7 +725,8 @@
         "end": 1.79,
         "confidence": 0.99,
         "is_filled_pause": false,
-        "normalized": "i"
+        "normalized": "i",
+        "speaker": null
       },
       {
         "text": "want",
@@ -743,7 +734,8 @@
         "end": 2.06,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "want"
+        "normalized": "want",
+        "speaker": null
       },
       {
         "text": "to",
@@ -751,7 +743,8 @@
         "end": 2.22,
         "confidence": 0.99,
         "is_filled_pause": false,
-        "normalized": "to"
+        "normalized": "to",
+        "speaker": null
       },
       {
         "text": "talk",
@@ -759,7 +752,8 @@
         "end": 2.55,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "talk"
+        "normalized": "talk",
+        "speaker": null
       },
       {
         "text": "about,",
@@ -767,7 +761,8 @@
         "end": 2.9,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "about"
+        "normalized": "about",
+        "speaker": null
       },
       {
         "text": "uh,",
@@ -775,7 +770,8 @@
         "end": 3.65,
         "confidence": 0.5,
         "is_filled_pause": false,
-        "normalized": "uh"
+        "normalized": "uh",
+        "speaker": null
       },
       {
         "text": "our",
@@ -783,7 +779,8 @@
         "end": 4.01,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "our"
+        "normalized": "our",
+        "speaker": null
       },
       {
         "text": "quarterly",
@@ -791,7 +788,8 @@
         "end": 4.55,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "quarterly"
+        "normalized": "quarterly",
+        "speaker": null
       },
       {
         "text": "results.",
@@ -799,7 +797,8 @@
         "end": 5.02,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "results"
+        "normalized": "results",
+        "speaker": null
       },
       {
         "text": "I",
@@ -807,7 +806,8 @@
         "end": 5.61,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "i"
+        "normalized": "i",
+        "speaker": null
       },
       {
         "text": "think",
@@ -815,7 +815,8 @@
         "end": 5.91,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "think"
+        "normalized": "think",
+        "speaker": null
       },
       {
         "text": "the",
@@ -823,7 +824,8 @@
         "end": 6.08,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "the"
+        "normalized": "the",
+        "speaker": null
       },
       {
         "text": "numbers",
@@ -831,7 +833,8 @@
         "end": 6.53,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "numbers"
+        "normalized": "numbers",
+        "speaker": null
       },
       {
         "text": "are,",
@@ -839,7 +842,8 @@
         "end": 6.8,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "are"
+        "normalized": "are",
+        "speaker": null
       },
       {
         "text": "like,",
@@ -847,7 +851,8 @@
         "end": 7.38,
         "confidence": 0.6,
         "is_filled_pause": false,
-        "normalized": "like"
+        "normalized": "like",
+        "speaker": null
       },
       {
         "text": "pretty",
@@ -855,7 +860,8 @@
         "end": 7.86,
         "confidence": 0.93,
         "is_filled_pause": false,
-        "normalized": "pretty"
+        "normalized": "pretty",
+        "speaker": null
       },
       {
         "text": "good.",
@@ -863,7 +869,8 @@
         "end": 8.26,
         "confidence": 0.94,
         "is_filled_pause": false,
-        "normalized": "good"
+        "normalized": "good",
+        "speaker": null
       },
       {
         "text": "We,",
@@ -871,7 +878,8 @@
         "end": 8.86,
         "confidence": 0.9,
         "is_filled_pause": false,
-        "normalized": "we"
+        "normalized": "we",
+        "speaker": null
       },
       {
         "text": "we",
@@ -879,7 +887,8 @@
         "end": 9.12,
         "confidence": 0.66,
         "is_filled_pause": false,
-        "normalized": "we"
+        "normalized": "we",
+        "speaker": null
       },
       {
         "text": "saw",
@@ -887,7 +896,8 @@
         "end": 9.41,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "saw"
+        "normalized": "saw",
+        "speaker": null
       },
       {
         "text": "a",
@@ -895,7 +905,8 @@
         "end": 9.53,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "a"
+        "normalized": "a",
+        "speaker": null
       },
       {
         "text": "really",
@@ -903,7 +914,8 @@
         "end": 9.84,
         "confidence": 0.92,
         "is_filled_pause": false,
-        "normalized": "really"
+        "normalized": "really",
+        "speaker": null
       },
       {
         "text": "big",
@@ -911,7 +923,8 @@
         "end": 10.11,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "big"
+        "normalized": "big",
+        "speaker": null
       },
       {
         "text": "increase",
@@ -919,7 +932,8 @@
         "end": 10.62,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "increase"
+        "normalized": "increase",
+        "speaker": null
       },
       {
         "text": "in,",
@@ -927,7 +941,8 @@
         "end": 10.85,
         "confidence": 0.93,
         "is_filled_pause": false,
-        "normalized": "in"
+        "normalized": "in",
+        "speaker": null
       },
       {
         "text": "um,",
@@ -935,7 +950,8 @@
         "end": 11.61,
         "confidence": 0.52,
         "is_filled_pause": false,
-        "normalized": "um"
+        "normalized": "um",
+        "speaker": null
       },
       {
         "text": "revenue.",
@@ -943,7 +959,8 @@
         "end": 12.38,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "revenue"
+        "normalized": "revenue",
+        "speaker": null
       },
       {
         "text": "The",
@@ -951,7 +968,8 @@
         "end": 13.04,
         "confidence": 0.88,
         "is_filled_pause": false,
-        "normalized": "the"
+        "normalized": "the",
+        "speaker": null
       },
       {
         "text": "the",
@@ -959,7 +977,8 @@
         "end": 13.28,
         "confidence": 0.58,
         "is_filled_pause": false,
-        "normalized": "the"
+        "normalized": "the",
+        "speaker": null
       },
       {
         "text": "team",
@@ -967,7 +986,8 @@
         "end": 13.63,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "team"
+        "normalized": "team",
+        "speaker": null
       },
       {
         "text": "did",
@@ -975,7 +995,8 @@
         "end": 13.86,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "did"
+        "normalized": "did",
+        "speaker": null
       },
       {
         "text": "a",
@@ -983,7 +1004,8 @@
         "end": 13.98,
         "confidence": 0.98,
         "is_filled_pause": false,
-        "normalized": "a"
+        "normalized": "a",
+        "speaker": null
       },
       {
         "text": "great",
@@ -991,7 +1013,8 @@
         "end": 14.33,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "great"
+        "normalized": "great",
+        "speaker": null
       },
       {
         "text": "job.",
@@ -999,7 +1022,8 @@
         "end": 14.72,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "job"
+        "normalized": "job",
+        "speaker": null
       },
       {
         "text": "Basically,",
@@ -1007,7 +1031,8 @@
         "end": 15.72,
         "confidence": 0.9,
         "is_filled_pause": false,
-        "normalized": "basically"
+        "normalized": "basically",
+        "speaker": null
       },
       {
         "text": "the",
@@ -1015,7 +1040,8 @@
         "end": 15.94,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "the"
+        "normalized": "the",
+        "speaker": null
       },
       {
         "text": "thing",
@@ -1023,7 +1049,8 @@
         "end": 16.25,
         "confidence": 0.8,
         "is_filled_pause": false,
-        "normalized": "thing"
+        "normalized": "thing",
+        "speaker": null
       },
       {
         "text": "is",
@@ -1031,7 +1058,8 @@
         "end": 16.46,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "is"
+        "normalized": "is",
+        "speaker": null
       },
       {
         "text": "we",
@@ -1039,7 +1067,8 @@
         "end": 16.67,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "we"
+        "normalized": "we",
+        "speaker": null
       },
       {
         "text": "need",
@@ -1047,7 +1076,8 @@
         "end": 16.96,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "need"
+        "normalized": "need",
+        "speaker": null
       },
       {
         "text": "to,",
@@ -1055,7 +1085,8 @@
         "end": 17.17,
         "confidence": 0.92,
         "is_filled_pause": false,
-        "normalized": "to"
+        "normalized": "to",
+        "speaker": null
       },
       {
         "text": "uh,",
@@ -1063,7 +1094,8 @@
         "end": 18.02,
         "confidence": 0.48,
         "is_filled_pause": false,
-        "normalized": "uh"
+        "normalized": "uh",
+        "speaker": null
       },
       {
         "text": "utilize",
@@ -1071,7 +1103,8 @@
         "end": 19.99,
         "confidence": 0.41,
         "is_filled_pause": false,
-        "normalized": "utilize"
+        "normalized": "utilize",
+        "speaker": null
       },
       {
         "text": "our",
@@ -1079,7 +1112,8 @@
         "end": 20.33,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "our"
+        "normalized": "our",
+        "speaker": null
       },
       {
         "text": "budget",
@@ -1087,7 +1121,8 @@
         "end": 20.79,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "budget"
+        "normalized": "budget",
+        "speaker": null
       },
       {
         "text": "better.",
@@ -1095,7 +1130,8 @@
         "end": 21.3,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "better"
+        "normalized": "better",
+        "speaker": null
       },
       {
         "text": "You",
@@ -1103,7 +1139,8 @@
         "end": 22.01,
         "confidence": 0.93,
         "is_filled_pause": false,
-        "normalized": "you"
+        "normalized": "you",
+        "speaker": null
       },
       {
         "text": "know,",
@@ -1111,7 +1148,8 @@
         "end": 22.28,
         "confidence": 0.85,
         "is_filled_pause": false,
-        "normalized": "know"
+        "normalized": "know",
+        "speaker": null
       },
       {
         "text": "I",
@@ -1119,7 +1157,8 @@
         "end": 22.65,
         "confidence": 0.96,
         "is_filled_pause": false,
-        "normalized": "i"
+        "normalized": "i",
+        "speaker": null
       },
       {
         "text": "guess",
@@ -1127,7 +1166,8 @@
         "end": 22.99,
         "confidence": 0.78,
         "is_filled_pause": false,
-        "normalized": "guess"
+        "normalized": "guess",
+        "speaker": null
       },
       {
         "text": "it",
@@ -1135,7 +1175,8 @@
         "end": 23.16,
         "confidence": 0.97,
         "is_filled_pause": false,
-        "normalized": "it"
+        "normalized": "it",
+        "speaker": null
       },
       {
         "text": "could",
@@ -1143,7 +1184,8 @@
         "end": 23.43,
         "confidence": 0.9,
         "is_filled_pause": false,
-        "normalized": "could"
+        "normalized": "could",
+        "speaker": null
       },
       {
         "text": "maybe",
@@ -1151,7 +1193,8 @@
         "end": 23.85,
         "confidence": 0.72,
         "is_filled_pause": false,
-        "normalized": "maybe"
+        "normalized": "maybe",
+        "speaker": null
       },
       {
         "text": "work.",
@@ -1159,7 +1202,8 @@
         "end": 24.37,
         "confidence": 0.95,
         "is_filled_pause": false,
-        "normalized": "work"
+        "normalized": "work",
+        "speaker": null
       }
     ],
     "audio_path": null,
@@ -1168,6 +1212,7 @@
     "speaking_sec": 15.54,
     "language": "en",
     "engine": "fixture",
+    "has_timing": true,
     "speaker_median_gap": 0.05,
     "sentences": [
       [
@@ -1194,22 +1239,32 @@
         49,
         56
       ]
-    ]
+    ],
+    "turn_starts": [],
+    "tracks": {},
+    "acoustic_gaps": {}
   },
   "metrics": {
     "total_words": 57,
     "duration_sec": 24.37,
     "speaking_sec": 15.54,
+    "anaphora_count": 0,
+    "tricolon_count": 0,
+    "mean_length_of_run": 4.38,
     "filler_count": 8,
     "filler_rate_per_100w": 14.04,
     "fillers_per_minute": 19.7,
     "wpm": 140.33647927780058,
+    "wall_clock_wpm": 140.33647927780058,
     "articulation_wpm": 220.07722007722006,
-    "consistency": 36.98648401781386,
-    "n_windows": 3,
-    "long_pauses": 1,
+    "articulation_sps": 4.037,
+    "consistency": 13.281837160751564,
+    "n_windows": 2,
+    "pace_drift_wpm": -26.56,
+    "long_pauses": 0,
+    "midclause_pauses": 0,
     "repetitions": 2,
-    "disfluency_per_minute": 5.91,
+    "disfluency_per_minute": 3.45,
     "tripped_up": 1,
     "high_severity": 0,
     "severity_sum": 0.54,
@@ -1219,12 +1274,19 @@
     "ttr": 0.7894736842105263,
     "unique": 45,
     "total": 57,
+    "signpost_count": 0,
+    "signpost_rate_per_100w": 0.0,
     "hedge_count": 8,
     "hedge_density_per_100w": 14.04,
     "flesch_reading_ease": 82.90828947368422,
     "flesch_kincaid_grade": 4.055350877192982,
     "smog_index": 7.793537801064561,
-    "gunning_fog": 6.60701754385965
+    "gunning_fog": 6.60701754385965,
+    "sentence_count": 6,
+    "mean_sentence_words": 9.5,
+    "sentence_length_stdev": 1.98,
+    "question_count": 0,
+    "question_rate": 0.0
   },
   "metadata": {
     "engine": "fixture",
@@ -1238,7 +1300,9 @@
       "hedging": 0.1136,
       "readability": 0.0682
     },
-    "version": "0.1.0"
+    "version": "0.1.0",
+    "rubric_status": "uncalibrated_heuristic",
+    "rubric_evidence": "docs/evidence-map.md"
   },
-  "summary": "Overall 53.0/100 (developing). Biggest opportunities: fillers, pauses."
+  "summary": "Overall 63.9/100 (developing). Biggest opportunities: fillers, hedging."
 }

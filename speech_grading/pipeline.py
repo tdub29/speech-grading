@@ -110,17 +110,10 @@ def run_on_transcript(t: Transcript, cfg: Config) -> Report:
 
 
 def find_ffmpeg() -> str | None:
-    """Locate ffmpeg binary on PATH or known local install paths."""
+    """Locate the ffmpeg binary on PATH."""
     import shutil
-    from pathlib import Path
 
-    w = shutil.which("ffmpeg")
-    if w:
-        return w
-    fg = Path(__file__).resolve().parents[2] / "Fantasy Golf App" / "tools" / "video" / "bin" / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
-    if fg.is_file():
-        return str(fg)
-    return None
+    return shutil.which("ffmpeg")
 
 
 def extract_audio_from_video(video_path: str) -> str:
@@ -133,7 +126,7 @@ def extract_audio_from_video(video_path: str) -> str:
     if not ffmpeg:
         raise RuntimeError(
             f"ffmpeg not found: cannot extract audio from {video_path} "
-            "(checked PATH and Fantasy Golf App tools/video/bin)"
+            "(install ffmpeg and put it on PATH)"
         )
     fd, out_path = tempfile.mkstemp(suffix=".wav", prefix="orator_audio_")
     os.close(fd)

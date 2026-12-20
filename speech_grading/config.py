@@ -60,6 +60,7 @@ DEFAULT_THRESHOLDS: dict[str, Any] = {
     # Group mode: a speaker with fewer lexical words is listed but not graded. A guess:
     # per-minute rates on short samples are noisy, so word count is shown beside scores.
     "group_min_words": 60,
+    "min_words": 20,  # below this a single-speaker grade is refused
 }
 
 # Speaking modes that change audio thresholds too. Stage = speeches and addresses: the
@@ -98,9 +99,6 @@ class Config(BaseModel):
     asr_language: Optional[str] = "en"  # None = Whisper language detection
     asr_device: str = "cpu"
     asr_compute_type: str = "int8"
-
-    def threshold(self, key: str, default: Any = None) -> Any:
-        return self.thresholds.get(key, default)
 
 
 def load_config(path: Optional[str] = None) -> Config:
