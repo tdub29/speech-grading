@@ -54,13 +54,13 @@ def test_sentence_boundary_pauses_are_not_disfluency(sample_transcript):
     from speech_grading.schema import Finding
     from speech_grading.scorer import _pauses_dim
 
-    def pause(rationale):
+    def pause(rationale, midclause=False):
         return Finding(kind="long_pause", word_index=1, start=0.0, end=1.0, original="(pause 1.00s)",
-                       rationale=rationale, score=0.8, source="rule")
+                       rationale=rationale, score=0.8, source="rule", midclause=midclause)
 
     edge = [pause("Long pause at a sentence boundary")] * 5
     assert _pauses_dim(edge, sample_transcript).raw == 0.0
-    ds = _pauses_dim(edge + [pause("Long mid-clause pause (awkward)")], sample_transcript)
+    ds = _pauses_dim(edge + [pause("Long mid-clause pause (awkward)", midclause=True)], sample_transcript)
     assert ds.raw > 0 and ds.detail["midclause_pauses"] == 1 and ds.detail["long_pauses"] == 6
 
 

@@ -85,6 +85,7 @@ def detect_pauses(t: Transcript, thresholds: dict) -> list[Finding]:
                 rationale=rationale,
                 score=score,
                 source="rule",
+                midclause=not (at_boundary or at_clause),
             )
         )
 

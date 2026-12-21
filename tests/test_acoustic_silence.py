@@ -46,7 +46,7 @@ def _report(path, spec, acoustic=True):
 
 
 def _midclause(report):
-    return [f for f in report.findings if f.kind == "long_pause" and "mid-clause" in (f.rationale or "")]
+    return [f for f in report.findings if f.kind == "long_pause" and f.midclause]
 
 
 def test_hidden_silence_is_a_midclause_pause(tmp_path):

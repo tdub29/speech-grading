@@ -64,7 +64,7 @@ def _pauses_dim(findings: list[Finding], t: Transcript) -> DimensionScore:
     # Disfluency load per minute: mid-clause pauses count full, repairs a bit less.
     # A pause at a sentence edge is delivery, not disfluency: in a 30-clip political
     # corpus it put every major speech in "poor" (median 7.3/min, boundary pauses).
-    mid = [f for f in long_pauses if f.rationale.startswith("Long mid-clause")]
+    mid = [f for f in long_pauses if f.midclause]
     load = len(mid) + 0.7 * len(repeats)
     per_min = _per_minute(load, t.minutes)
     if per_min < 1.0:

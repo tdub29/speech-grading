@@ -169,6 +169,9 @@ class Finding(BaseModel):
     rationale: str = ""
     score: float = 1.0
     source: str = "rule"  # lexicon|rule|acoustic|llm
+    # long_pause only: inside a clause (counts toward the pauses load). Kept out of the
+    # JSON so report bytes stay the same; nothing rescores findings loaded from JSON.
+    midclause: bool = Field(default=False, exclude=True)
 
     def resolved_span(self) -> tuple[int, int]:
         return self.span if self.span is not None else (self.word_index, self.word_index)
