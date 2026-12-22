@@ -385,6 +385,8 @@ def derive_transcript_fields(t: Transcript) -> Transcript:
     for w in words:
         if not w.normalized:
             w.normalized = normalize_token(w.text)
+        # Supplied transcripts rarely flag these; unflagged, an "um" counted as a spoken word.
+        w.is_filled_pause = w.is_filled_pause or w.normalized in FILLED_PAUSES
 
     # speaking_sec = summed phonation time; duration_sec = wall-clock span.
     t.speaking_sec = round(sum(w.duration for w in words), 4)

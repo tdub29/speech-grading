@@ -179,3 +179,17 @@ def test_cli_unknown_speaker_exits_cleanly(tmp_path, capsys):
                    encoding="utf-8")
     assert cli.main([str(src), "--speaker", "Z"]) == 2
     assert "not found" in capsys.readouterr().err
+
+
+def test_supplied_um_is_a_filled_pause_without_the_flag():
+    """A supplied transcript scores the same whether or not its ums are flagged."""
+    from speech_grading.schema import Transcript, Word, derive_transcript_fields
+
+    def grade(flag):
+        words = [Word(text="Um," if i % 9 == 4 else f"word{i}", start=i * 0.4, end=i * 0.4 + 0.3,
+                      is_filled_pause=flag and i % 9 == 4) for i in range(90)]
+        t = derive_transcript_fields(Transcript(words=words))
+        assert t.total_words == 80
+        return run_on_transcript(t, Config(enable_acoustic=False, use_llm=False)).model_dump()
+
+    assert grade(False) == grade(True)
