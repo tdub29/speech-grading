@@ -6,18 +6,6 @@ Guidance for Claude Code when working in this repo. See [README.md](README.md) f
 - **Open-source delegation:** "osm" / "OSM" (open-source models), "use open source", "use a local model", "spare laptop", and "other laptop" route directly to `python "C:/Users/TrevorWhite/Downloads/Big Projects/.agents/scripts/spare-llm.py" --prompt-file "<task.txt>" --input-file "<context.txt>" --output "<answer.txt>"`. Omit optional input/output flags when unnecessary. Default Qwen handles code/tests; `--model deepseek-r1:7b` handles reasoning; `--ping` checks access. Text inference only: coordinator supplies context, runs tools and verifies results. Report failures; no paid fallback. Open-source software research and OpenStreetMap requests alone do not trigger delegation.
 <!-- SPARE-LAPTOP:END -->
 
-<!-- AGENT-COMPLETION:BEGIN (managed by .agents/scripts/sync-orchestration-sections.ps1) -->
-## Agent completion
-
-Overrides generic skill defaults; preserves user and safety boundaries.
-
-- **Own it.** Own quality, completion, Git and confident decisions: pick, log basis, act; defer only for massive forks, Trevor's voice, strategy or intent; never end on an answerable question. Trusted reversible downloads/installs clearly on the requested path proceed; ask once (exact items) for sends, purchases, irreversible deletes, or untrusted, system/IT-risky, or off-path bulk pulls. Finish via scoped commit, push, PR and merge to Trevor's remotes; preserve writers/gates; never hand Git back; no unrequested Trevor Apps QA.
-- **Models.** Codex: Sol, Astra only for clear task-specific value. Other engines: a cheaper model only at equal effectiveness, else frontier. No list-price estimates or invented budgets; respect real provider limits and metered permissions.
-- **Delegate technical review.** Get required independent review, fix findings, finish. Subagents cannot grant user-only permission or bypass auth, protection, approvals, leases, frozen scope or delegation limits.
-- **Verification stays in scope.** Tie checks and blockers to the requested outcome; use data, code or artifact evidence for non-UI work, with no added browser, login or human validation gates. Never bypass real gates or claim an unperformed check passed.
-- **Chat is not completion.** Never assume Trevor read or did something mentioned once. Track human-only actions in the existing task or checkpoint (owner, exact input, next step) and surface them first on status or resume until resolved; silence is not approval. No duplicate registry, unsolicited reminders or unchanged scheduled notices.
-<!-- AGENT-COMPLETION:END -->
-
 <!-- ALWAYS-ON-DISCIPLINES:BEGIN (managed by .agents/scripts/sync-orchestration-sections.ps1 - edit the block there, not here) -->
 ## Always-on disciplines
 
@@ -73,7 +61,7 @@ Choose **solo**, **subagents**, **workflow** or **loop** per [`../.agents/rules/
 - Workspace conventions: `../AGENTS.md`
 ## Lean Runtime
 
-Caveman + Ponytail are active by default in this project through local skills, hooks, Cursor rules, and MCP entries. Keep communication terse, preserve exact technical details, and choose the smallest correct implementation: existing code, stdlib, native platform, installed dependency, then minimum new code. Full rule: `.agents/rules/lean-token-and-yagni.md`.
+Ponytail is active by default in this project through local skills, hooks, Cursor rules, and MCP entries. Keep communication terse, preserve exact technical details, and choose the smallest correct implementation: existing code, stdlib, native platform, installed dependency, then minimum new code. Full rule: `.agents/rules/lean-token-and-yagni.md`.
 ## Working Norms
 
 Requested improvements are implementation scope. If Trevor asks to add, apply, install, wire, improve, or make something work here, make the durable project change after reading local context. Confirm only for destructive/outward-facing actions, credentials, frozen snapshots, or genuinely ambiguous targets.

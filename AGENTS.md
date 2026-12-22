@@ -16,6 +16,7 @@ Overrides generic skill defaults; preserves user and safety boundaries.
 - **Delegate technical review.** Get required independent review, fix findings, finish. Subagents cannot grant user-only permission or bypass auth, protection, approvals, leases, frozen scope or delegation limits.
 - **Verification stays in scope.** Tie checks and blockers to the requested outcome; use data, code or artifact evidence for non-UI work, with no added browser, login or human validation gates. Never bypass real gates or claim an unperformed check passed.
 - **Chat is not completion.** Never assume Trevor read or did something mentioned once. Track human-only actions in the existing task or checkpoint (owner, exact input, next step) and surface them first on status or resume until resolved; silence is not approval. No duplicate registry, unsolicited reminders or unchanged scheduled notices.
+- **Verdicts are yours.** Decide and apply tool, skill and review verdicts (Adopt/Read/Pass). A task goes to "Awaiting: Trevor" only for a fact only he knows, a login or dashboard step he must do, spending, a message to other people, or anything "Own it" or a project rule already gates.
 <!-- AGENT-COMPLETION:END -->
 
 <!-- ALWAYS-ON-DISCIPLINES:BEGIN (managed by .agents/scripts/sync-orchestration-sections.ps1 - edit the block there, not here) -->
