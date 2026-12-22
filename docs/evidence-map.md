@@ -176,7 +176,7 @@ Source: [prosody.py](../speech_grading/analysis/prosody.py).
 | `_MONOTONE_EXCELLENT/GOOD/FAIR` |4.0/2.5/1.5 semitones | A: author-assigned liveliness classes and small charisma studies do not validate these boundaries | no evidence | Keep4/2.5/1.5 heuristic; do not call a healthy speaker clinically monotone |
 | `_ENERGY_DYNAMIC` | RMS CV .35 | A/M: no compatible listener-rated boundary; linear RMS and silence affect CV | no evidence | Keep .35 heuristic; no evidence for converting a dB study into this cutoff |
 | Prosody band logic | excellent if F0SD>=4 and CV>=.35; good if SD>=2.5; fair if SD>=1.5 OR CV>=.35; else poor | No joint model validation | no evidence | Keep heuristic; high variation not universally better |
-| Prosody point weighting | Pitch70*min(1,SD/4); energy30*min(1,CV/.35); clamp0..100 | No empirical70/30 contribution estimate | no evidence | Keep70/30 heuristic |
+| Prosody point weighting | Pitch70*min(1,SD/4); energy30*min(1,CV/.76), .76 = median of 43 speech excerpts; clamp0..100 | No empirical70/30 contribution estimate | no evidence | Keep70/30 heuristic |
 | `_F0_MIN_HZ/MAX_HZ` |50/800Hz pitch tracker and accepted frame range | M Praat supports suitable tracking ranges, not universal healthy-speech bounds | partly | Keep as instrument settings; adapt to speaker/register and inspect errors |
 | `_OCTAVE_JUMP_ST` |Discard frames >12 semitones from median | M octave errors exist; this is median-distance gate, not temporal continuity tracker | partly | Keep12 heuristic; genuine wide excursions may be removed |
 | F0 minimum material |<2 accepted frames returns(0,0) | No minimum duration validation | no evidence | Preserve scope; missing voicing can currently produce poor prosody rather than abstention, unresolved |

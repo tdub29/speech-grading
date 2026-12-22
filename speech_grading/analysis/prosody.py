@@ -46,7 +46,9 @@ from speech_grading.schema import DimensionScore, Finding, Transcript
 _MONOTONE_EXCELLENT = 4.0   # F0 stdev (semitones) at/above this = highly expressive
 _MONOTONE_GOOD = 2.5
 _MONOTONE_FAIR = 1.5        # below this is essentially monotone
-_ENERGY_DYNAMIC = 0.35      # RMS coefficient-of-variation considered "dynamic"
+_ENERGY_DYNAMIC = 0.35      # RMS coefficient-of-variation considered "dynamic" (band only)
+# Full energy points: median RMS CV of 43 speech excerpts. At 0.35, 42 of the 43 had full marks.
+_ENERGY_FULL = 0.76
 
 # Acoustic filled-pause heuristic (approximate, see _acoustic_filled_pauses).
 _FP_MIN_DURATION = 0.6      # a sustained voiced stretch must last at least this long
@@ -77,11 +79,11 @@ def _points(monotone: float, energy_dynamics: float) -> float:
     """Map the two acoustic signals onto a 0-100 sub-score.
 
     Pitch variation is worth up to 70 points (scaled linearly to the "excellent"
-    threshold) and energy dynamics up to 30, so an expressive, dynamic delivery
+    threshold) and energy dynamics up to 30 (at ``_ENERGY_FULL``), so an expressive, dynamic delivery
     approaches 100 and a monotone, flat one approaches 0.
     """
     pitch_pts = 70.0 * min(1.0, monotone / _MONOTONE_EXCELLENT) if _MONOTONE_EXCELLENT > 0 else 0.0
-    energy_pts = 30.0 * min(1.0, energy_dynamics / _ENERGY_DYNAMIC) if _ENERGY_DYNAMIC > 0 else 0.0
+    energy_pts = 30.0 * min(1.0, energy_dynamics / _ENERGY_FULL)
     return max(0.0, min(100.0, pitch_pts + energy_pts))
 
 

@@ -49,3 +49,11 @@ def test_f0_all_out_of_range_yields_nothing():
     import numpy as np
 
     assert _f0_semitone_stdev(np.full(50, 1200.0), np) == (0.0, 0.0)
+
+
+def test_squashed_loudness_costs_points():
+    from speech_grading.analysis.prosody import _points
+
+    # 0.97 -> 0.33 is a real clip before and after range compression.
+    assert _points(3.0, 0.97) - _points(3.0, 0.33) > 15
+    assert _points(4.0, 0.76) == 100.0
