@@ -12,12 +12,16 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import datetime
+import json
+import os
 import sys
 from typing import Optional
 
 from .config import Config, load_config
-from .pipeline import run_on_transcript
-from .report import render_html, render_json
+from .group import grade_group
+from .pipeline import load_input, run_pipeline
+from .report import render_group_html, render_group_json, render_html, render_json
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -122,9 +126,6 @@ _LOG_HEADER = (
 
 def _append_log(log_path: str, source: str, report) -> None:
     """Append a one-line summary row to a markdown ledger (creating it if absent)."""
-    import datetime
-    import os
-
     weak = sorted(report.dimensions, key=lambda d: d.points)[:2]
     weak_str = ", ".join(f"{d.dimension} {round(d.points)}" for d in weak) or "n/a"
     date = datetime.date.today().isoformat()
@@ -144,11 +145,6 @@ def _append_log(log_path: str, source: str, report) -> None:
 
 def _run_group(args, cfg: Config, t) -> int:
     """--group: one report per speaker plus group.html/.json. No visual tier (one-face tracker)."""
-    import os
-
-    from .group import grade_group
-    from .report import render_group_html, render_group_json
-
     try:
         res = grade_group(t, cfg)
     except ValueError as e:
@@ -188,8 +184,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.group and args.speaker:
         print("orator: error: --group grades every speaker; drop --speaker", file=sys.stderr)
         return 2
-    import os
-
     if os.path.isdir(args.input) and not (args.group or args.speaker):
         print("orator: error: a folder of per-speaker tracks needs --group (or --speaker <label>); "
               "without it every voice is graded as one speaker", file=sys.stderr)
@@ -206,12 +200,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 2
     cfg = _config_from_args(args)
 
-    from .pipeline import load_input
-
     try:
         t = load_input(args.input, cfg)
-        if cfg.speaker:  # filter once so word-choice handoff, scoring and visual share one index space
-            t = t.filter_by_speaker(cfg.speaker)
     except (RuntimeError, ValueError, FileNotFoundError) as e:
         print(f"orator: error: {e}", file=sys.stderr)
         return 2
@@ -225,8 +215,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         return _run_group(args, cfg, t)
 
     if args.emit_request is not None:
-        import json as _json
-
         from .wordchoice.llm import build_handoff_request
 
         req_path = (
@@ -234,14 +222,12 @@ def main(argv: Optional[list[str]] = None) -> int:
             else args.input + ".llm-request.json"
         )
         with open(req_path, "w", encoding="utf-8") as fh:
-            _json.dump(build_handoff_request(t, cfg), fh, indent=2)
+            json.dump(build_handoff_request(t, cfg), fh, indent=2)
         print(f"wrote word-choice request packet: {req_path}")
         print("  (an agent fills {\"findings\": [...]} -> save as a response JSON, "
               "then re-run with --wordchoice-json <response>)")
 
-    from .pipeline import add_visual
-
-    report = add_visual(run_on_transcript(t, cfg), t, args.input, cfg)
+    report = run_pipeline(args.input, cfg, t)
     vis = report.metrics.get("visual")
     if vis:
         print("visual:", vis["skipped"] if "mode" not in vis else f"{vis['mode']} mode, rates/min {vis['rates_per_min'] or vis.get('rates_note')}, "

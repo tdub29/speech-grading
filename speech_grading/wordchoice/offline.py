@@ -21,14 +21,13 @@ from ..config import Config, DEFAULT_THRESHOLDS
 from ..lexicons import (
     FILLED_PAUSES,
     HEDGES,
-    INTENSIFIERS,
     PHRASE_TAGS,
     REPLACEMENTS,
     WEAK,
     WEASEL,
     classify_token,
 )
-from ..norms import concreteness, frequency, specificity_gain
+from ..norms import frequency, specificity_gain
 from ..schema import Finding, Transcript, WordChoiceFinding
 from .base import WordChoiceAnalyzer
 
@@ -49,15 +48,10 @@ def _low_conf_signal(conf: Optional[float], threshold: float) -> float:
 
 def detect_tripped_up(
     t: Transcript,
-    findings: Optional[list[Finding]] = None,
     weights: Optional[dict] = None,
     thresholds: Optional[dict] = None,
 ) -> list[Finding]:
-    """Fuse lexical + timing + disfluency signals into ranked tripped-up moments.
-
-    ``findings`` is accepted for API compatibility but the signals are recomputed
-    from the transcript so the detector is self-contained.
-    """
+    """Fuse lexical + timing + disfluency signals into ranked tripped-up moments."""
     weights = weights or DEFAULT_THRESHOLDS["tripped_up_weights"]
     th = thresholds or {}  # the caller's config; a config override used to be ignored here
     min_score = th.get("tripped_up_min_score", DEFAULT_THRESHOLDS["tripped_up_min_score"])
@@ -174,14 +168,9 @@ class OfflineWordChoice(WordChoiceAnalyzer):
 
     def analyze(self, t: Transcript) -> list[WordChoiceFinding]:
         out: list[WordChoiceFinding] = []
-        seen: set[tuple[int, str]] = set()
 
         # Tripped-up moments (the signature signal).
-        for f in detect_tripped_up(t, None, self.cfg.thresholds.get("tripped_up_weights"), thresholds=self.cfg.thresholds):
-            key = (f.word_index, "tripped_up")
-            if key in seen:
-                continue
-            seen.add(key)
+        for f in detect_tripped_up(t, self.cfg.thresholds.get("tripped_up_weights"), thresholds=self.cfg.thresholds):
             out.append(
                 WordChoiceFinding(
                     word_index=f.word_index,
@@ -207,10 +196,6 @@ class OfflineWordChoice(WordChoiceAnalyzer):
                 continue
             if suggestion is None:  # curated empty replacement = "cut it"
                 suggestion = ""
-            key = (i, issue)
-            if key in seen:
-                continue
-            seen.add(key)
             out.append(
                 WordChoiceFinding(
                     word_index=i,
@@ -223,11 +208,11 @@ class OfflineWordChoice(WordChoiceAnalyzer):
             )
 
         # Multiword weak/hedge phrases with curated replacements.
-        out.extend(self._phrase_findings(t, seen))
+        out.extend(self._phrase_findings(t))
         out.sort(key=lambda f: f.word_index)
         return out
 
-    def _phrase_findings(self, t: Transcript, seen: set) -> list[WordChoiceFinding]:
+    def _phrase_findings(self, t: Transcript) -> list[WordChoiceFinding]:
         words = t.words
         n = len(words)
         results: list[WordChoiceFinding] = []
@@ -240,10 +225,6 @@ class OfflineWordChoice(WordChoiceAnalyzer):
                 window = [words[j].normalized for j in range(i, i + plen)]
                 if window != toks:
                     continue
-                key = (i, "phrase:" + phrase)
-                if key in seen:
-                    continue
-                seen.add(key)
                 suggestion = REPLACEMENTS.get(phrase, "")
                 issue = "hedge" if "hedge" in tags else "weak"
                 original = " ".join(words[j].text for j in range(i, i + plen))

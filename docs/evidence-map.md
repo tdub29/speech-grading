@@ -278,7 +278,6 @@ the reasons not to equate a discourse token, hedge or acknowledgment with a faul
 |---|---|
 | `speech_grading/lexicons.py:FILLED_PAUSES` | `["ah", "ahh", "er", "erm", "err", "hm", "hmm", "huh", "mhm", "mm", "mmm", "uh", "uh-huh", "uhh", "uhm", "um", "umm"]` |
 | `speech_grading/lexicons.py:CONTEXT_FILLERS` | `["anyway", "anyways", "like", "ok", "okay", "right", "see", "so", "well"]` |
-| `speech_grading/lexicons.py:is_context_filler.content_prev` | `["feel", "feels", "felt", "look", "looks", "looked", "sound", "sounds", "sounded", "seem", "seems", "seemed", "be", "is", "are", "was", "were", "act", "acts", "acted", "treat", "treats", "'s", "more", "just", "would", "want", "wants", "wanted", "love", "loves", "loved", "like", "likes", "liked", "enjoy", "enjoys", "dislike"]` |
 | `speech_grading/lexicons.py:is_context_filler.object_next` | `["a", "an", "the", "this", "that", "these", "those", "my", "your", "his", "her", "our", "their", "him", "them", "it", "us", "you", "me"]` |
 | `speech_grading/lexicons.py:DISCOURSE_FILLERS` | `["actually", "basically", "honestly", "literally"]` |
 | `speech_grading/lexicons.py:HEDGES` | `["allegedly", "apparently", "arguably", "could", "essentially", "fairly", "kinda", "may", "maybe", "might", "perhaps", "possibly", "presumably", "probably", "quite", "rather", "seemingly", "seems", "somewhat", "sorta", "supposedly"]` |
@@ -295,9 +294,7 @@ the reasons not to equate a discourse token, hedge or acknowledgment with a faul
 | `speech_grading/norms.py:_BUILTIN_CONCRETENESS` | `{"thing": 1.4, "things": 1.4, "stuff": 1.6, "something": 1.3, "aspect": 1.6, "factor": 1.7, "issue": 1.8, "area": 2.4, "way": 1.8, "part": 2.3, "nice": 1.6, "good": 1.7, "bad": 1.8, "great": 1.9, "important": 1.6, "data": 2.6, "result": 2.2, "report": 3.6, "document": 4.0, "chart": 4.4, "dashboard": 4.2, "model": 3.2, "budget": 3.3, "deadline": 3.0, "dog": 5.0, "table": 4.9, "car": 4.9, "house": 4.9, "money": 4.4}` |
 | `speech_grading/norms.py:_BUILTIN_FREQ` | `{"thing": 4.6, "things": 4.5, "stuff": 4.0, "good": 5.1, "nice": 4.3, "data": 3.4, "report": 3.3, "document": 2.9, "model": 3.1, "budget": 2.9, "use": 4.6, "many": 4.5, "because": 4.9, "now": 5.2, "several": 3.3}` |
 
-`FILLERS` is the union of FILLED_PAUSES, CONTEXT_FILLERS and DISCOURSE_FILLERS.
 `WEAK` is the union of HEDGES, WEASEL, INTENSIFIERS and _WEAK_EXTRA.
-`MAX_PHRASE_LEN` is 5 tokens, derived from PHRASE_TAGS.
 The signpost PHRASES list has 8 entries; SINGLE has 10. These lists detect lexical matches, not discourse function.
 
 ## What changed and what remains

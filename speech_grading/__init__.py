@@ -13,7 +13,7 @@ __version__ = "0.1.0"
 
 
 def grade(audio_or_transcript: str, config=None):
-    """End-to-end convenience entry point used by the CLI.
+    """End-to-end convenience entry point: the same run_pipeline the CLI uses.
 
     ``audio_or_transcript`` is an audio file or a canonical Transcript JSON path.
     Returns a :class:`~speech_grading.schema.Report`.

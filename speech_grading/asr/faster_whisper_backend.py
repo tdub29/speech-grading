@@ -11,9 +11,8 @@ into other languages on long recordings.
 
 from __future__ import annotations
 
-from ..lexicons import FILLED_PAUSES
-from ..schema import Transcript, Word, normalize_token
-from .base import ASRBackend, normalize_confidence
+from ..schema import Transcript
+from .base import ASRBackend, make_word, normalize_confidence
 
 _VERBATIM_PROMPT = "Umm, uh, like, you know, I mean, so, basically, er, hmm..."
 
@@ -55,17 +54,5 @@ class FasterWhisperBackend(ASRBackend):
                 probs.append(float(w.probability))
 
         confidences = normalize_confidence(probs, self.engine_id)
-        words = []
-        for (text, start, end), conf in zip(raw_words, confidences):
-            norm = normalize_token(text)
-            words.append(
-                Word(
-                    text=text.strip(),
-                    start=start,
-                    end=end,
-                    confidence=conf,
-                    is_filled_pause=norm in FILLED_PAUSES,
-                    normalized=norm,
-                )
-            )
+        words = [make_word(*raw, conf) for raw, conf in zip(raw_words, confidences)]
         return Transcript(words=words, audio_path=audio_path, engine=self.engine_id)

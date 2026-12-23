@@ -26,7 +26,6 @@ from speech_grading.lexicons import (
     CONTEXT_FILLERS,
     DISCOURSE_FILLERS,
     FILLED_PAUSES,
-    MAX_PHRASE_LEN,
     PHRASE_TAGS,
     is_context_filler,
 )
@@ -50,46 +49,22 @@ def _hesitation_pause(t: Transcript, i: int, thresholds: dict[str, Any]) -> bool
     return t.gap_before(i) > t.speaker_median_gap + gate
 
 
-def _make_word_finding(
-    t: Transcript, i: int, base_score: float, label: str, thresholds: dict[str, Any]
-) -> Finding:
-    """Build a single-token filler Finding, applying pause-gating."""
-    word = t.words[i]
+def _make_finding(t: Transcript, i: int, j: int, base_score: float, label: str,
+                  thresholds: dict[str, Any], phrase: bool = False) -> Finding:
+    """Build a filler Finding for words ``i..j``, applying pause-gating."""
+    words = t.words[i:j + 1]
+    original = " ".join(w.text for w in words)
     score = base_score
-    rationale = f"{label}: '{word.text}'."
+    rationale = f"{label}: '{' '.join(w.normalized for w in words) if phrase else original}'."
     if _hesitation_pause(t, i, thresholds):
         score = 1.0
         rationale += " Preceded by a hesitation pause."
     return Finding(
         kind="filler",
         word_index=i,
-        start=word.start,
-        end=word.end,
-        original=word.text,
-        suggestion="",
-        rationale=rationale,
-        score=score,
-        source="lexicon",
-    )
-
-
-def _make_phrase_finding(
-    t: Transcript, i: int, j: int, thresholds: dict[str, Any]
-) -> Finding:
-    """Build a multiword filler-phrase Finding spanning words ``i..j``."""
-    normalized = " ".join(t.words[k].normalized for k in range(i, j + 1))
-    original = " ".join(t.words[k].text for k in range(i, j + 1))
-    score = _DISCOURSE_SCORE
-    rationale = f"Filler phrase: '{normalized}'."
-    if _hesitation_pause(t, i, thresholds):
-        score = 1.0
-        rationale += " Preceded by a hesitation pause."
-    return Finding(
-        kind="filler",
-        word_index=i,
-        span=(i, j),
-        start=t.words[i].start,
-        end=t.words[j].end,
+        span=(i, j) if phrase else None,
+        start=words[0].start,
+        end=words[-1].end,
         original=original,
         suggestion="",
         rationale=rationale,
@@ -105,7 +80,7 @@ def _match_phrase(t: Transcript, i: int) -> int | None:
     n = len(words)
     for phrase in _FILLER_PHRASES:
         plen = len(phrase)
-        if i + plen > n or plen > MAX_PHRASE_LEN:
+        if i + plen > n:
             continue
         if all(words[i + k].normalized == phrase[k] for k in range(plen)):
             return i + plen - 1
@@ -127,14 +102,10 @@ def detect_fillers(t: Transcript, thresholds: dict[str, Any]) -> list[Finding]:
     # marked consumed so the single-token pass ignores them.
     i = 0
     while i < n:
-        if i in consumed:
-            i += 1
-            continue
         end = _match_phrase(t, i)
         if end is not None:
-            findings.append(_make_phrase_finding(t, i, end, thresholds))
-            for k in range(i, end + 1):
-                consumed.add(k)
+            findings.append(_make_finding(t, i, end, _DISCOURSE_SCORE, "Filler phrase", thresholds, phrase=True))
+            consumed.update(range(i, end + 1))
             i = end + 1
         else:
             i += 1
@@ -147,15 +118,15 @@ def detect_fillers(t: Transcript, thresholds: dict[str, Any]) -> list[Finding]:
         tok = word.normalized
         if word.is_filled_pause or tok in FILLED_PAUSES:
             findings.append(
-                _make_word_finding(t, idx, _FILLED_PAUSE_SCORE, "Filled pause", thresholds)
+                _make_finding(t, idx, idx, _FILLED_PAUSE_SCORE, "Filled pause", thresholds)
             )
         elif tok in DISCOURSE_FILLERS:
             findings.append(
-                _make_word_finding(t, idx, _DISCOURSE_SCORE, "Discourse filler", thresholds)
+                _make_finding(t, idx, idx, _DISCOURSE_SCORE, "Discourse filler", thresholds)
             )
         elif tok in CONTEXT_FILLERS and is_context_filler(t, idx):
             findings.append(
-                _make_word_finding(t, idx, _DISCOURSE_SCORE, "Discourse marker used as filler", thresholds)
+                _make_finding(t, idx, idx, _DISCOURSE_SCORE, "Discourse marker used as filler", thresholds)
             )
 
     findings.sort(key=lambda f: f.start)

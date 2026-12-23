@@ -80,7 +80,7 @@ def _wordchoice_to_findings(t: Transcript, wcs: list[WordChoiceFinding]) -> list
 
 def run_on_transcript(t: Transcript, cfg: Config) -> Report:
     """Run the full analysis + scoring stack over an already-built Transcript."""
-    if cfg.speaker:
+    if cfg.speaker and not t.turn_starts:  # turn_starts: load_input already filtered it
         t = t.filter_by_speaker(cfg.speaker)
     _attach_acoustic_silences(t, cfg)
     findings: list[Finding] = []
@@ -163,21 +163,17 @@ def extract_audio_from_video(video_path: str) -> str:
         "-ac", "1",
         out_path,
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        if os.path.exists(out_path):
-            try:
-                os.remove(out_path)
-            except OSError:
-                pass
-        raise RuntimeError(f"ffmpeg audio extraction failed (code {res.returncode}): {res.stderr.strip()}")
 
     def _cleanup():
-        if os.path.exists(out_path):
-            try:
-                os.remove(out_path)
-            except OSError:
-                pass
+        try:
+            os.remove(out_path)
+        except OSError:
+            pass
+
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        _cleanup()
+        raise RuntimeError(f"ffmpeg audio extraction failed (code {res.returncode}): {res.stderr.strip()}")
 
     atexit.register(_cleanup)
     return out_path
@@ -189,7 +185,8 @@ def load_input(input_path: str, cfg: Config) -> Transcript:
     ``.json`` -> timed Transcript fixture; ``.txt/.md/.vtt/.srt`` -> text-only
     Transcript (no timestamps); a directory -> one audio track per speaker, merged
     (see :func:`speech_grading.group.load_multitrack`); anything else -> transcribe
-    via the ASR backend.
+    via the ASR backend. ``cfg.speaker`` keeps only that speaker's words, so handoff,
+    scoring and visual share one index space.
     """
     ext = os.path.splitext(input_path)[1].lower()
     if os.path.isdir(input_path):
@@ -221,7 +218,7 @@ def load_input(input_path: str, cfg: Config) -> Transcript:
 
             diarize(t, audio_path, cfg.diarize_speakers, cfg.diarize_names)
         t = derive_transcript_fields(t)
-    return t
+    return t.filter_by_speaker(cfg.speaker) if cfg.speaker else t
 
 
 def add_visual(report: Report, t: Transcript, input_path: str, cfg: Config) -> Report:
@@ -262,11 +259,10 @@ def add_visual(report: Report, t: Transcript, input_path: str, cfg: Config) -> R
     return report
 
 
-def run_pipeline(input_path: str, cfg: Config) -> Report:
-    """Full run. If ``input_path`` is a Transcript JSON/text, skip ASR; else transcribe."""
-    t = load_input(input_path, cfg)
-    if cfg.speaker:
-        t = t.filter_by_speaker(cfg.speaker)
+def run_pipeline(input_path: str, cfg: Config, t: Transcript | None = None) -> Report:
+    """Full run: load, grade, add the visual tier. Pass ``t`` if :func:`load_input` already ran."""
+    if t is None:
+        t = load_input(input_path, cfg)
     return add_visual(run_on_transcript(t, cfg), t, input_path, cfg)
 
 

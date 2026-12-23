@@ -104,7 +104,7 @@ def detect_repetitions(t: Transcript) -> list[Finding]:
     # (a) Immediate single-token repeat: normalized[i] == normalized[i-1].
     for i in range(1, n):
         tok = words[i].normalized
-        if not tok or len(tok) < 1:
+        if not tok:
             continue
         if tok != words[i - 1].normalized:
             continue
