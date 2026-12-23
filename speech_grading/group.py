@@ -15,28 +15,6 @@ import statistics
 import sys
 from typing import Optional
 
-
-def interruption_free_streaks(turns: list[list], labels: list[str], tol: float = 0.2) -> dict[str, int]:
-    result = {s: 0 for s in labels}
-    
-    for spk in labels:
-        cur = 0
-        best = 0
-        for turn in turns:
-            if turn[0] == spk:
-                interrupted = any(
-                    other != spk and turn[1] <= o_start and o_start + tol < turn[2]
-                    for other, o_start, o_end in turns
-                )
-                if interrupted:
-                    cur = 0
-                else:
-                    cur += 1
-                    best = max(best, cur)
-        result[spk] = best
-    
-    return result
-
 from .config import Config
 from .pipeline import run_on_transcript
 from .schema import Transcript, clean_words, derive_transcript_fields, speaker_turns
@@ -131,6 +109,28 @@ def _is_backchannel(rs: list, i: int, multitrack: bool = False) -> bool:
         return False
     before, after = rs[i - 1][0], rs[i + 1][0]
     return before == after and before not in (None, spk)
+
+
+def interruption_free_streaks(turns: list[list], labels: list[str], tol: float = 0.2) -> dict[str, int]:
+    result = {s: 0 for s in labels}
+
+    for spk in labels:
+        cur = 0
+        best = 0
+        for turn in turns:
+            if turn[0] == spk:
+                interrupted = any(
+                    other != spk and turn[1] <= o_start and o_start + tol < turn[2]
+                    for other, o_start, o_end in turns
+                )
+                if interrupted:
+                    cur = 0
+                else:
+                    cur += 1
+                    best = max(best, cur)
+        result[spk] = best
+
+    return result
 
 
 def group_metrics(t: Transcript, overlap: bool) -> dict:

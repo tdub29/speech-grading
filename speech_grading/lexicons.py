@@ -35,8 +35,6 @@ DISCOURSE_FILLERS: set[str] = {
     "basically", "actually", "literally", "honestly",
 }
 
-FILLERS: set[str] = FILLED_PAUSES | CONTEXT_FILLERS | DISCOURSE_FILLERS
-
 HEDGES: set[str] = {
     "maybe", "perhaps", "possibly", "probably", "might", "could", "may",
     "seems", "seemingly", "apparently", "somewhat", "fairly", "quite",
@@ -91,9 +89,6 @@ PHRASE_TAGS: dict[str, set[str]] = {
     "at this point in time": {"weak"},
     "for all intents and purposes": {"weak"},
 }
-
-# Longest phrase length to scan for (in tokens).
-MAX_PHRASE_LEN: int = max(len(p.split()) for p in PHRASE_TAGS)
 
 # --------------------------------------------------------------------------- #
 # Replacement suggestions: weak word/phrase -> stronger or "" (cut it).
@@ -160,9 +155,8 @@ def is_context_filler(t: "Transcript", i: int) -> bool:
     Heuristics (offline best-effort, no POS tagger required):
       * ``so``/``well``/``okay``/``ok``/``anyway`` -> filler when sentence-initial.
       * ``right`` -> filler when sentence-final (tag-question / verbal tic).
-      * ``like`` -> filler unless it follows a comparison/verb cue
-        (feel/feels/look/looks/sound/sounds/seem/be/was/were/just/more/'s) or precedes
-        a determiner suggesting a real comparison.
+      * ``like`` -> filler only when sentence-initial, after a filled pause or after a
+        hesitation gap, and never before a determiner/pronoun (a real comparison).
       * ``see`` -> filler only in "you see" (handled as a phrase) -> here returns False.
     """
     from .schema import is_sentence_final, is_sentence_initial  # local import avoids cycle
@@ -182,14 +176,6 @@ def is_context_filler(t: "Transcript", i: int) -> bool:
         # "looks like a", "cities like Paris"). Default to NOT a filler and only
         # treat it as a discourse filler with positive evidence.
         nxt = words[i + 1].normalized if i + 1 < len(words) else ""
-        # Verb / comparison senses immediately before 'like'.
-        content_prev = {
-            "feel", "feels", "felt", "look", "looks", "looked", "sound", "sounds",
-            "sounded", "seem", "seems", "seemed", "be", "is", "are", "was", "were",
-            "act", "acts", "acted", "treat", "treats", "'s", "more", "just",
-            "would", "want", "wants", "wanted", "love", "loves", "loved",
-            "like", "likes", "liked", "enjoy", "enjoys", "dislike",
-        }
         # A determiner/pronoun after 'like' marks the preposition (comparison) use.
         object_next = {
             "a", "an", "the", "this", "that", "these", "those", "my", "your",
@@ -199,18 +185,11 @@ def is_context_filler(t: "Transcript", i: int) -> bool:
         # use ("like a dream", "like the others") -> always content.
         if nxt in object_next:
             return False
-        # Strong positive evidence overrides a verb cue ("it was, like, huge").
         if is_sentence_initial(t, i):
             return True
         if prev in FILLED_PAUSES or (i > 0 and words[i - 1].is_filled_pause):
             return True
         gap = t.gap_before(i)
-        if gap > t.speaker_median_gap + 0.25 or gap > 0.45:
-            return True  # bracketed by a hesitation pause -> discourse filler
-        # Otherwise a verb/comparison cue before 'like' marks content use.
-        if prev in content_prev:
-            return False
-        return False
-    if tok == "see":
-        return False
+        # Bracketed by a hesitation pause -> discourse filler; otherwise content.
+        return gap > t.speaker_median_gap + 0.25 or gap > 0.45
     return False

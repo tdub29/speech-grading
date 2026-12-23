@@ -11,9 +11,8 @@ from __future__ import annotations
 import logging
 
 from ..config import Config
-from ..lexicons import FILLED_PAUSES
-from ..schema import Transcript, Word, normalize_token
-from .base import ASRBackend, LicenseError
+from ..schema import Transcript
+from .base import ASRBackend, LicenseError, make_word
 
 logger = logging.getLogger(__name__)
 
@@ -56,19 +55,9 @@ class CrisperWhisperBackend(ASRBackend):
 
         words = []
         for chunk in result.get("chunks", []):
-            text = (chunk.get("text") or "").strip()
+            text = chunk.get("text") or ""
             ts = chunk.get("timestamp") or (0.0, 0.0)
             start = float(ts[0] or 0.0)
             end = float(ts[1] or start)
-            norm = normalize_token(text)
-            words.append(
-                Word(
-                    text=text,
-                    start=start,
-                    end=end,
-                    confidence=None,  # not exposed natively; tripped-up fusion is None-safe
-                    is_filled_pause=norm in FILLED_PAUSES,
-                    normalized=norm,
-                )
-            )
+            words.append(make_word(text, start, end, None))  # no native confidence; tripped-up fusion is None-safe
         return Transcript(words=words, audio_path=audio_path, engine=self.engine_id)

@@ -13,7 +13,6 @@ this function only returns raw :class:`Finding` objects sorted by start time.
 from __future__ import annotations
 
 from speech_grading.lexicons import (
-    MAX_PHRASE_LEN,
     PHRASE_TAGS,
     REPLACEMENTS,
     classify_token,
@@ -76,8 +75,6 @@ def detect_weak_words(t: Transcript) -> list[Finding]:
         for phrase in phrases_by_len:
             ptoks = phrase.split()
             plen = len(ptoks)
-            if plen > MAX_PHRASE_LEN:
-                continue
             j = i + plen - 1
             if j >= n:
                 continue
