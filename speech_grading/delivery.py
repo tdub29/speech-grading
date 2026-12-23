@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from speech_grading.analysis.pace import compute_pace, count_syllables
 from speech_grading.analysis.repetitions import detect_repetitions
+from speech_grading.analysis.silence import pauses_by_boundary
 from speech_grading.config import Config
 from speech_grading.lexicons import FILLED_PAUSES
 from speech_grading.schema import AxisScore, Criterion, Finding, Transcript, Word, normalize_token
@@ -110,11 +111,21 @@ def _covered(spans: list[tuple[float, float]]) -> float:
     return total
 
 
+def _audio_decides(t: Transcript) -> bool:
+    """Whether pauses can be timed from the audio alone: at least half the long gaps between words
+    hold a heard silence. Music or a noisy room hides silences, and then word times are all there is."""
+    gaps = [(t.words[i - 1].end, t.words[i].start) for i in range(1, len(t.words)) if t.gap_before(i) >= 0.5]
+    held = sum(any(x < b and y > a for x, y in t.silences) for a, b in gaps)
+    return bool(t.silences) and 2 * held >= len(gaps)
+
+
 def _boundaries(t: Transcript) -> tuple[list[int], list[_Boundary]]:
     """(fluent word indices, every boundary between them, turn openings and endings included)."""
     words = t.words
     fluent_all: list[int] = []
     out: list[_Boundary] = []
+    heard = pauses_by_boundary(t)
+    audio_decides = _audio_decides(t)
     for turn in _turns(t):
         repairs = _repairs(t, turn)
         fluent = [i for i in turn if _norm(words[i]) and not _is_um(words[i]) and i not in repairs]
@@ -136,7 +147,11 @@ def _boundaries(t: Transcript) -> tuple[list[int], list[_Boundary]]:
             texts = [words[i].text.strip() for i in ([a] if a is not None else []) + fixed]
             at_clause = any(_STRONG.search(x) for x in texts) or (
                 not ums and any(_WEAK.search(x) for x in texts))
-            pause = _covered([(start, max(start, end)), *hidden])
+            quiet = [s for i in range(first_gap, hi + (b is not None)) for s in heard.get(i, [])]
+            if audio_decides and not ums and not fixed:
+                pause, hidden = _covered(quiet), quiet  # the audio is steadier than word times
+            else:
+                pause = _covered([(start, max(start, end)), *hidden, *quiet])
             if hidden and max(y - x for x, y in hidden) >= end - start:
                 start, end = max(hidden, key=lambda h: h[1] - h[0])
             out.append(_Boundary(a, b, ums, fixed, pause, start, end, at_clause))
@@ -146,7 +161,7 @@ def _boundaries(t: Transcript) -> tuple[list[int], list[_Boundary]]:
 def _rated_words(t: Transcript, fluent: list[int], cfg: Config) -> list[tuple[int, int, float]]:
     """(word index, syllables, phonation seconds) for each fluent word whose syllables are countable."""
     words = t.words
-    gaps = list(t.acoustic_gaps.values())
+    gaps = t.silences or list(t.acoustic_gaps.values())
     rows = []
     for i in fluent:
         w = words[i]

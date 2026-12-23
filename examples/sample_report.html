@@ -10,21 +10,24 @@
   .wrap { max-width:880px; margin:0 auto; padding:40px 24px 80px; }
   h1 { font-size:22px; margin:0 0 2px; letter-spacing:-.01em; }
   .sub { color:var(--muted); margin:0 0 28px; }
-  .score { display:flex; align-items:baseline; gap:12px; margin:0 0 24px; }
+  .score { display:flex; align-items:baseline; gap:12px; margin:0 0 12px; min-height:62px; }
   .score .big { font-size:54px; font-weight:700; letter-spacing:-.02em; }
   .score .of { color:var(--muted); font-size:18px; }
-  .summary { background:#fff; border:1px solid var(--line); border-radius:12px;
-             padding:14px 16px; margin:0 0 28px; }
   h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em;
        color:var(--muted); margin:30px 0 12px; }
-  .dim { display:grid; grid-template-columns:140px 1fr 64px; align-items:center;
+  .dim { display:grid; grid-template-columns:140px 1fr 40px; align-items:center;
          gap:12px; margin:8px 0; }
   .dim .name { font-weight:600; }
   .bar { height:10px; background:#eef0f2; border-radius:6px; overflow:hidden; }
   .bar > i { display:block; height:100%; border-radius:6px; }
   .pts { text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); }
-  .b-excellent { background:#16a34a; } .b-good { background:#65a30d; }
-  .b-fair { background:#d97706; } .b-poor { background:#dc2626; }
+  .bar > i { background:#2563eb; }
+  .axes { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+  .axis { background:#fff; border:1px solid var(--line); border-radius:12px; padding:4px 18px 14px; }
+  .axis h2 { margin-top:14px; } .axis .none { font-size:20px; font-weight:600; color:var(--muted); }
+  .muted { color:var(--muted); }
+  .tip { color:var(--muted); font-size:13px; margin:2px 0 8px; }
+  summary { cursor:pointer; color:var(--muted); margin:30px 0 12px; }
   .transcript { background:#fff; border:1px solid var(--line); border-radius:12px;
                 padding:18px 20px; line-height:2.1; }
   .transcript span { border-radius:4px; padding:1px 1px; }
@@ -51,53 +54,99 @@
   <p class="sub">engine: fixture &nbsp;&middot;&nbsp; word-choice: offline-lexicon
      &nbsp;&middot;&nbsp; 53 words / 24.4s</p>
 
-  <div class="score"><span class="big">63.9</span><span class="of">/ 100</span></div>
-  <div class="summary">Overall 63.9/100 (developing). Biggest opportunities: fillers, hedging.</div>
-
-  <h2>Dimensions</h2>
+  <div class="axes">
   
-  <div class="dim">
-    <span class="name">Fillers</span>
-    <span class="bar"><i class="b-poor" style="width:28%"></i></span>
-    <span class="pts">28</span>
+  <section class="axis">
+    <h2>Content</h2>
+    <p class="score"><span class="big">40</span><span class="of">/ 100</span></p>
+    
+    
+    <div class="dim">
+      <span class="name">Clarity</span>
+      <span class="bar"><i style="width:45%"></i></span>
+      <span class="pts">45</span>
+      
+    </div>
+    <p class="tip">State the one budget change you want in a single sentence.</p>
+    
+    <div class="dim">
+      <span class="name">Structure</span>
+      <span class="bar"><i style="width:40%"></i></span>
+      <span class="pts">40</span>
+      
+    </div>
+    <p class="tip">Link the revenue result to the budget request, then end on the request.</p>
+    
+    <div class="dim">
+      <span class="name">Argument evidence</span>
+      <span class="bar"><i style="width:20%"></i></span>
+      <span class="pts">20</span>
+      
+    </div>
+    <p class="tip">Give the revenue increase as a number and compare it with last quarter.</p>
+    
+    <div class="dim">
+      <span class="name">Word choice</span>
+      <span class="bar"><i style="width:40%"></i></span>
+      <span class="pts">40</span>
+      
+    </div>
+    <p class="tip">Replace &#34;pretty good&#34; with the actual result.</p>
+    
+    <div class="dim">
+      <span class="name">Rhetorical effectiveness</span>
+      <span class="bar"><i style="width:25%"></i></span>
+      <span class="pts">25</span>
+      
+    </div>
+    <p class="tip">End with a direct request the listener can say yes to.</p>
+    
+    <div class="dim">
+      <span class="name">Relevance</span>
+      <span class="bar"><i style="width:70%"></i></span>
+      <span class="pts">70</span>
+      
+    </div>
+    <p class="tip">Say how the budget change follows from this quarter&#39;s results.</p>
+    
+    
+    
+    <p class="tip">Judged from the words by example reply: 6 of 6 criteria scored, equal weights. One judge&#39;s reading, not a validated scale.</p>
+  </section>
+  
+  <section class="axis">
+    <h2>Physical delivery</h2>
+    <p class="score"><span class="big">55</span><span class="of">/ 100</span></p>
+    
+    
+    <div class="dim">
+      <span class="name">Pace</span>
+      <span class="bar"><i style="width:100%"></i></span>
+      <span class="pts">100</span>
+      
+    </div>
+    <p class="tip">You averaged 5.0 syllables per second while speaking, inside the 3.5 to 5.5 range that gets full points.</p>
+    
+    <div class="dim">
+      <span class="name">Hesitation</span>
+      <span class="bar"><i style="width:30%"></i></span>
+      <span class="pts">30</span>
+      
+    </div>
+    <p class="tip">Um or uh: 4. Mid-clause stalls over 0.7s: 4. Restarted or repeated words: 2. Longest stalls: 0:17 (2.2s after &#34;to,&#34;); 0:10 (1.0s after &#34;in,&#34;); 0:00 (0.9s after &#34;So,&#34;). Finish the phrase, then pause at its end.</p>
+    
+    <div class="dim">
+      <span class="name">Vocal variety</span>
+      <span class="muted">not scored</span><span class="pts"></span>
+    </div>
+    <p class="tip">Not measured: acoustic analysis is off.</p>
+    
+    
+    <p class="tip">Not in this input: vocal_variety: acoustic analysis is off, gaze, gestures and posture: no video was read</p>
+    <p class="tip">Measured from word timings. Speech recognition can drop ums, so the um count is a minimum.</p>
+  </section>
+  
   </div>
-  
-  <div class="dim">
-    <span class="name">Pace</span>
-    <span class="bar"><i class="b-excellent" style="width:100%"></i></span>
-    <span class="pts">100</span>
-  </div>
-  
-  <div class="dim">
-    <span class="name">Pauses / fluency</span>
-    <span class="bar"><i class="b-fair" style="width:58%"></i></span>
-    <span class="pts">58</span>
-  </div>
-  
-  <div class="dim">
-    <span class="name">Word choice</span>
-    <span class="bar"><i class="b-good" style="width:82%"></i></span>
-    <span class="pts">82</span>
-  </div>
-  
-  <div class="dim">
-    <span class="name">Vocabulary</span>
-    <span class="bar"><i class="b-good" style="width:82%"></i></span>
-    <span class="pts">82</span>
-  </div>
-  
-  <div class="dim">
-    <span class="name">Hedging</span>
-    <span class="bar"><i class="b-poor" style="width:28%"></i></span>
-    <span class="pts">28</span>
-  </div>
-  
-  <div class="dim">
-    <span class="name">Readability</span>
-    <span class="bar"><i class="b-fair" style="width:80%"></i></span>
-    <span class="pts">80</span>
-  </div>
-  
 
   <h2>Transcript</h2>
   <div class="transcript"><span class="f-filler" title="Discourse marker used as filler: &#x27;So,&#x27;.">So,</span> <span class="f-filler" title="Filled pause: &#x27;um,&#x27;.">um,</span> today I want to talk about, <span class="f-filler" title="Filled pause: &#x27;uh,&#x27;. Preceded by a hesitation pause.">uh,</span> our quarterly results. <span class="f-weak" title="filler/booster — cut it | &#x27;i think&#x27; is filler/hedging that weakens the point; cut it.">I</span> <span class="f-weak" title="filler/booster — cut it">think</span> the numbers are, like, pretty <span class="f-weak" title="weak word — prefer &#x27;(use a precise adjective)&#x27; | &#x27;good&#x27; is vague; a stronger word like &#x27;(use a precise adjective)&#x27; lands harder.  -> (use a precise adjective)">good.</span> <span class="f-repeat" title="Immediate repetition of &#x27;we&#x27;">We,</span> <span class="f-repeat" title="Immediate repetition of &#x27;we&#x27;">we</span> saw a <span class="f-weak" title="filler/booster — cut it | &#x27;really&#x27; is filler/hedging that weakens the point; cut it.">really</span> big increase in, <span class="f-filler" title="Filled pause: &#x27;um,&#x27;.">um,</span> revenue. <span class="f-repeat" title="Immediate repetition of &#x27;the&#x27;">The</span> <span class="f-repeat" title="Immediate repetition of &#x27;the&#x27;">the</span> team did a great job. <span class="f-filler" title="Discourse filler: &#x27;Basically,&#x27;. Preceded by a hesitation pause.">Basically,</span> the <span class="f-weak" title="weak word — prefer &#x27;(be specific)&#x27; | &#x27;thing&#x27; is vague; a stronger word like &#x27;(be specific)&#x27; lands harder.  -> (be specific)">thing</span> is we need to, <span class="f-filler" title="Filled pause: &#x27;uh,&#x27;. Preceded by a hesitation pause.">uh,</span> <span class="f-tripped" title="weak word — prefer &#x27;use&#x27; | Stumble around &#x27;utilize&#x27;: a vague word choice, a long hesitation pause before it, a filler right before it. | &#x27;utilize&#x27; is vague; a stronger word like &#x27;use&#x27; lands harder.  -> use">utilize</span> our budget better. <span class="f-filler" title="Filler phrase: &#x27;you know&#x27;. Preceded by a hesitation pause.">You</span> <span class="f-filler" title="Filler phrase: &#x27;you know&#x27;. Preceded by a hesitation pause.">know,</span> <span class="f-filler" title="Filler phrase: &#x27;i guess&#x27;. | filler/booster — cut it | &#x27;i guess&#x27; is filler/hedging that weakens the point; cut it.">I</span> <span class="f-filler" title="Filler phrase: &#x27;i guess&#x27;. | filler/booster — cut it">guess</span> it <span class="f-weak" title="weak/hedging word — tighten or cut">could</span> <span class="f-weak" title="filler/booster — cut it | &#x27;maybe&#x27; is filler/hedging that weakens the point; cut it.">maybe</span> work.</div>
@@ -119,19 +168,19 @@
     
     <li><code>good.</code>
         &rarr; <span class="sg">(use a precise adjective)</span>
-        &nbsp;<span class="sub">weak word — prefer '(use a precise adjective)'</span></li>
+        &nbsp;<span class="sub">weak word — prefer &#39;(use a precise adjective)&#39;</span></li>
     
     <li><code>really</code>
         (cut it)
-        &nbsp;<span class="sub">'really' is filler/hedging that weakens the point; cut it.</span></li>
+        &nbsp;<span class="sub">&#39;really&#39; is filler/hedging that weakens the point; cut it.</span></li>
     
     <li><code>thing</code>
         &rarr; <span class="sg">(be specific)</span>
-        &nbsp;<span class="sub">'thing' is vague; a stronger word like '(be specific)' lands harder.</span></li>
+        &nbsp;<span class="sub">&#39;thing&#39; is vague; a stronger word like &#39;(be specific)&#39; lands harder.</span></li>
     
     <li><code>utilize</code>
         &rarr; <span class="sg">use</span>
-        &nbsp;<span class="sub">weak word — prefer 'use'</span></li>
+        &nbsp;<span class="sub">weak word — prefer &#39;use&#39;</span></li>
     
     <li><code>I guess</code>
         (cut it)
@@ -146,8 +195,8 @@
 
   
 
-  <h2>Metrics</h2>
+  <details><summary>All measurements</summary>
   <table class="metrics">
     <tr><td>anaphora_count</td><td>0</td></tr><tr><td>articulation_sps</td><td>3.819</td></tr><tr><td>articulation_wpm</td><td>204.63320463320463</td></tr><tr><td>consistency</td><td>11.457202505219215</td></tr><tr><td>disfluency_per_minute</td><td>3.45</td></tr><tr><td>duration_sec</td><td>24.37</td></tr><tr><td>filler_count</td><td>8</td></tr><tr><td>filler_rate_per_100w</td><td>15.09</td></tr><tr><td>fillers_per_minute</td><td>19.7</td></tr><tr><td>flesch_kincaid_grade</td><td>4.055350877192982</td></tr><tr><td>flesch_reading_ease</td><td>82.90828947368422</td></tr><tr><td>gunning_fog</td><td>6.60701754385965</td></tr><tr><td>hedge_count</td><td>8</td></tr><tr><td>hedge_density_per_100w</td><td>15.09</td></tr><tr><td>high_severity</td><td>0</td></tr><tr><td>long_pauses</td><td>0</td></tr><tr><td>mattr</td><td>0.805</td></tr><tr><td>mean_length_of_run</td><td>4.42</td></tr><tr><td>mean_sentence_words</td><td>8.83</td></tr><tr><td>midclause_pauses</td><td>0</td></tr><tr><td>mtld</td><td>78.65200000000003</td></tr><tr><td>n_windows</td><td>2</td></tr><tr><td>pace_drift_wpm</td><td>-22.91</td></tr><tr><td>question_count</td><td>0</td></tr><tr><td>question_rate</td><td>0.0</td></tr><tr><td>repetitions</td><td>2</td></tr><tr><td>sentence_count</td><td>6</td></tr><tr><td>sentence_length_stdev</td><td>1.34</td></tr><tr><td>severity_sum</td><td>0.54</td></tr><tr><td>signpost_count</td><td>0</td></tr><tr><td>signpost_rate_per_100w</td><td>0.0</td></tr><tr><td>smog_index</td><td>7.793537801064561</td></tr><tr><td>speaking_sec</td><td>15.54</td></tr><tr><td>suggestions_offered</td><td>7</td></tr><tr><td>total</td><td>53</td></tr><tr><td>total_words</td><td>53</td></tr><tr><td>tricolon_count</td><td>0</td></tr><tr><td>tripped_up</td><td>1</td></tr><tr><td>ttr</td><td>0.8113207547169812</td></tr><tr><td>unique</td><td>43</td></tr><tr><td>wall_clock_wpm</td><td>130.48830529339352</td></tr><tr><td>wpm</td><td>130.48830529339352</td></tr>
-  </table>
+  </table></details>
 </div></body></html>

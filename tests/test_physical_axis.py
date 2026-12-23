@@ -258,3 +258,29 @@ def test_no_audio_library_import_without_acoustics():
     before = "parselmouth" in sys.modules
     compute_physical(_timed(), CFG)
     assert ("parselmouth" in sys.modules) == before
+
+
+def test_unwritten_um_between_two_short_silences_is_one_stall():
+    t = _timed()
+    v = _insert(t, 5, [], before=1.4)
+    a = v.words[4].end
+    v.words[4].end = v.words[5].start  # the transcriber dropped the um and held the word over it
+    v.silences = [(a, a + 0.45), (a + 0.9, a + 1.35)]
+    crit = _crit(compute_physical(v, CFG), "hesitation")
+    assert crit.observed["midclause_pauses"] == 1
+    assert crit.evidence[0].end - crit.evidence[0].start == pytest.approx(1.35, abs=0.01)
+
+
+def test_a_written_word_between_two_short_silences_is_not_an_um():
+    t = _timed(gaps={5: 0.4, 6: 0.4})
+    w = t.words
+    t.silences = [(w[4].end, w[5].start), (w[5].end, w[6].start)]
+    assert _crit(compute_physical(t, CFG), "hesitation").score == 100
+
+
+def test_audio_overrules_a_gap_only_the_transcript_claims():
+    t = _timed(gaps={5: 0.6, 24: 1.2, 40: 1.2})
+    w = t.words
+    t.silences = [(w[23].end, w[24].start), (w[39].end, w[40].start)]
+    heard = {round(f.start, 2) for f in _crit(compute_physical(t, CFG), "hesitation").evidence}
+    assert round(w[4].end, 2) not in heard and heard

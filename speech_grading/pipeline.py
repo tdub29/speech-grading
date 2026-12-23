@@ -51,6 +51,7 @@ def _attach_acoustic_silences(t: Transcript, cfg: Config) -> None:
 
         # shortcut: loads the audio a second time (prosody loads it again); share the load if grading time matters.
         attach_silences(t, find_silences(t.audio_path, cfg.thresholds.get("pause_long", 0.7)))
+        t.silences = find_silences(t.audio_path, 0.25, steady=True)
     except ImportError:  # librosa missing: prosody already says so; word gaps stand alone
         return
 

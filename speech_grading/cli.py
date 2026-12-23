@@ -283,9 +283,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     for title, axis in (("Content", report.content), ("Physical delivery", report.physical)):
         print(title)
         for c in axis.criteria:
-            print(f"  {c.name.replace('_', ' '):<18} {'  -' if c.score is None else f'{c.score:>3.0f}'}  {c.feedback}")
-        if axis.unavailable:
-            print(f"  not measured: {'; '.join(axis.unavailable)}")
+            print(f"  {c.name.replace('_', ' '):<25} {'  -' if c.score is None else f'{c.score:>3.0f}'}  {c.feedback}")
+        if axis.score is None and axis.axis == "content":
+            print("  not judged: " + axis.basis)
+        elif axis.unavailable:
+            print(f"  not measured: {'; '.join(axis.unavailable).replace('_', ' ')}")
     if report.content.score is None and args.content_request is None:
         print("\n(tip: --content-request writes a packet that an agent or person fills in to score content)")
     if not args.html and not args.json_out:

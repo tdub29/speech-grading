@@ -8,6 +8,9 @@ and every pause and pace reader see it.
 
 from __future__ import annotations
 
+import bisect
+import itertools
+
 from ..schema import Transcript
 
 # Quiet = this many dB below the loud-speech level (95th-percentile frame RMS). A share of the
@@ -16,18 +19,25 @@ _BELOW_SPEECH_DB = 35.0
 _HOP = 512
 
 
-def find_silences(audio_path: str, min_sec: float) -> list[tuple[float, float]]:
-    """(start, end) of every run of quiet frames lasting at least ``min_sec``."""
+def find_silences(audio_path: str, min_sec: float, steady: bool = False) -> list[tuple[float, float]]:
+    """(start, end) of every run of quiet frames lasting at least ``min_sec``.
+
+    ``steady`` sets the speech level from speech frames only, on a 10 ms grid, so adding a pause in
+    one place cannot change what counts as quiet elsewhere. The default keeps the older scores."""
     import librosa  # type: ignore
     import numpy as np  # type: ignore
 
     y, sr = librosa.load(audio_path, sr=None, mono=True)
-    rms = librosa.feature.rms(y=y, hop_length=_HOP)[0]
+    hop = round(sr / 100) if steady else _HOP
+    rms = librosa.feature.rms(y=y, hop_length=hop)[0]
     if rms.size == 0 or float(rms.max()) <= 0:
         return []
     db = 20 * np.log10(np.maximum(rms, 1e-10))
-    quiet = db < float(np.percentile(db, 95)) - _BELOW_SPEECH_DB
-    times = librosa.frames_to_time(np.arange(rms.size), sr=sr, hop_length=_HOP)
+    level = float(np.percentile(db, 95))
+    for _ in range(8 if steady else 0):
+        level = float(np.percentile(db[db >= level - _BELOW_SPEECH_DB], 95))
+    quiet = db < level - _BELOW_SPEECH_DB
+    times = librosa.frames_to_time(np.arange(rms.size), sr=sr, hop_length=hop)
     spans, run = [], None
     for k, q in enumerate(quiet):
         if q and run is None:
@@ -40,17 +50,20 @@ def find_silences(audio_path: str, min_sec: float) -> list[tuple[float, float]]:
     return [(a, b) for a, b in spans if b - a >= min_sec]
 
 
+# Length of a voiced sound between two silences that can be an unwritten "um".
+_UNWRITTEN_SEC = (0.15, 0.75)
 _CLAUSE_END = (".", "?", "!", ",", ";", ":")
 
 
-def _boundary_for(t: Transcript, a: float, b: float) -> int | None:
+def _boundary_for(t: Transcript, a: float, b: float, first: int = 0) -> int | None:
     """Boundary index (silence before word i) for a silence (a, b): the gap holding its centre, else
     an edge of the word whose ASR span swallowed it. A silence covering most of that word goes to the
     word's punctuated edge when it has one (a held "You" opening a sentence pauses at the sentence
-    edge); otherwise the nearer edge."""
+    edge); otherwise the nearer edge. The search starts at word ``first``."""
     words = t.words
     c = (a + b) / 2
-    for k, w in enumerate(words):
+    for k in range(first, len(words)):
+        w = words[k]
         if c < w.start:
             return k  # in the gap before word k
         if c <= w.end:
@@ -63,6 +76,30 @@ def _boundary_for(t: Transcript, a: float, b: float) -> int | None:
                     return k + 1
             return k + 1 if c > (w.start + w.end) / 2 else k
     return None
+
+
+def pauses_by_boundary(t: Transcript) -> dict[int, list[tuple[float, float]]]:
+    """Word index -> the pauses heard just before that word, from ``t.silences``.
+
+    Whisper drops an "um" and stretches a neighbour over it, so a stall reads as two short
+    silences around a sound no word accounts for. Those two are returned as one pause."""
+    words, spans = t.words, []
+    starts, ends = [w.start for w in words], [w.end for w in words]
+    for a, b in t.silences:
+        if spans and _UNWRITTEN_SEC[0] <= a - spans[-1][1] <= _UNWRITTEN_SEC[1]:
+            a0 = spans[-1][0]
+            near = range(bisect.bisect_left(starts, a0 - 0.1), len(words))
+            written = any(ends[k] <= b + 0.1 for k in itertools.takewhile(lambda k: starts[k] < b, near))
+            if not written:
+                spans[-1] = (a0, b)
+                continue
+        spans.append((a, b))
+    out: dict[int, list[tuple[float, float]]] = {}
+    for a, b in spans:
+        i = _boundary_for(t, a, b, max(0, bisect.bisect_left(ends, (a + b) / 2) - 5))
+        if i is not None and i not in t.turn_starts:
+            out.setdefault(i, []).append((a, b))
+    return out
 
 
 def attach_silences(t: Transcript, spans: list[tuple[float, float]]) -> None:

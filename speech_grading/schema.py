@@ -73,6 +73,9 @@ class Transcript(BaseModel):
     # Word index -> (start, end) of an audio silence the ASR timestamps hid at that boundary
     # (set by analysis.silence.attach_silences); gap_before() reads the longer of the two.
     acoustic_gaps: dict[int, tuple[float, float]] = Field(default_factory=dict)
+    # Every quiet span heard in the audio, in order (pipeline). Physical delivery times pauses from
+    # these, because word times shift between two transcriptions of the same speech.
+    silences: list[tuple[float, float]] = Field(default_factory=list)
 
     @property
     def total_words(self) -> int:
@@ -119,6 +122,7 @@ class Transcript(BaseModel):
             matching[b - 1].end - matching[a].start for a, b in zip(bounds, bounds[1:])), 4) or 0.0
         filtered.sentences = []
         filtered.acoustic_gaps = {}  # keyed by the old word indices
+        filtered.silences = []
         return derive_transcript_fields(filtered)
 
 

@@ -1,5 +1,514 @@
 {
   "overall_score": 63.9,
+  "content": {
+    "axis": "content",
+    "score": 40.0,
+    "basis": "Judged from the words by example reply: 6 of 6 criteria scored, equal weights. One judge's reading, not a validated scale.",
+    "criteria": [
+      {
+        "name": "clarity",
+        "score": 45.0,
+        "weight": 0.16666666666666666,
+        "observed": {
+          "reason": "The topic is clear, but the listener never learns what should change."
+        },
+        "feedback": "State the one budget change you want in a single sentence.",
+        "evidence": [
+          {
+            "kind": "content_quote",
+            "word_index": 38,
+            "span": [
+              38,
+              48
+            ],
+            "start": 15.82,
+            "end": 21.3,
+            "original": "the thing is we need to utilize our budget better",
+            "suggestion": null,
+            "rationale": "The topic is clear, but the listener never learns what should change.",
+            "score": 1.0,
+            "source": "llm"
+          }
+        ]
+      },
+      {
+        "name": "structure",
+        "score": 40.0,
+        "weight": 0.16666666666666666,
+        "observed": {
+          "reason": "It opens with the topic, then jumps from results to budget and stops without a close."
+        },
+        "feedback": "Link the revenue result to the budget request, then end on the request.",
+        "evidence": [
+          {
+            "kind": "content_quote",
+            "word_index": 2,
+            "span": [
+              2,
+              11
+            ],
+            "start": 1.2,
+            "end": 5.02,
+            "original": "today i want to talk about our quarterly results",
+            "suggestion": null,
+            "rationale": "It opens with the topic, then jumps from results to budget and stops without a close.",
+            "score": 1.0,
+            "source": "llm"
+          },
+          {
+            "kind": "content_quote",
+            "word_index": 51,
+            "span": [
+              51,
+              56
+            ],
+            "start": 22.53,
+            "end": 24.37,
+            "original": "i guess it could maybe work",
+            "suggestion": null,
+            "rationale": "It opens with the topic, then jumps from results to budget and stops without a close.",
+            "score": 1.0,
+            "source": "llm"
+          }
+        ]
+      },
+      {
+        "name": "argument_evidence",
+        "score": 20.0,
+        "weight": 0.16666666666666666,
+        "observed": {
+          "reason": "The main claim has no figure, period or cause."
+        },
+        "feedback": "Give the revenue increase as a number and compare it with last quarter.",
+        "evidence": [
+          {
+            "kind": "content_quote",
+            "word_index": 21,
+            "span": [
+              21,
+              29
+            ],
+            "start": 8.96,
+            "end": 12.38,
+            "original": "we saw a really big increase in revenue",
+            "suggestion": null,
+            "rationale": "The main claim has no figure, period or cause.",
+            "score": 1.0,
+            "source": "llm"
+          }
+        ]
+      },
+      {
+        "name": "word_choice",
+        "score": 40.0,
+        "weight": 0.16666666666666666,
+        "observed": {
+          "words": 51,
+          "flagged_wording": {
+            "filler": 4,
+            "hedge": 3,
+            "weak_word": 2,
+            "intensifier": 1,
+            "weasel": 1
+          },
+          "flagged_per_100_words": 21.57,
+          "mattr": 0.84,
+          "signpost_count": 0,
+          "flesch_kincaid_grade": 4.15245098039216,
+          "question_count": 0,
+          "repeated_sentence_openings": [],
+          "reason": "Vague praise and business filler stand in for facts.",
+          "flags": [
+            "quote not in transcript or too short, dropped: 'pretty good'"
+          ]
+        },
+        "feedback": "Replace \"pretty good\" with the actual result.",
+        "evidence": [
+          {
+            "kind": "content_quote",
+            "word_index": 45,
+            "span": [
+              45,
+              48
+            ],
+            "start": 19.37,
+            "end": 21.3,
+            "original": "utilize our budget better",
+            "suggestion": null,
+            "rationale": "Vague praise and business filler stand in for facts.",
+            "score": 1.0,
+            "source": "llm"
+          },
+          {
+            "kind": "filler",
+            "word_index": 0,
+            "span": [
+              0,
+              0
+            ],
+            "start": 0.0,
+            "end": 0.25,
+            "original": "so",
+            "suggestion": "",
+            "rationale": "Discourse marker used as filler: 'so'.",
+            "score": 0.7,
+            "source": "lexicon"
+          },
+          {
+            "kind": "hedge",
+            "word_index": 12,
+            "span": [
+              12,
+              13
+            ],
+            "start": 5.47,
+            "end": 5.91,
+            "original": "i think",
+            "suggestion": "",
+            "rationale": "filler/booster — cut it",
+            "score": 1.0,
+            "source": "lexicon"
+          },
+          {
+            "kind": "weak_word",
+            "word_index": 19,
+            "span": [
+              19,
+              19
+            ],
+            "start": 7.91,
+            "end": 8.26,
+            "original": "good.",
+            "suggestion": "(use a precise adjective)",
+            "rationale": "weak word — prefer '(use a precise adjective)'",
+            "score": 1.0,
+            "source": "lexicon"
+          },
+          {
+            "kind": "intensifier",
+            "word_index": 24,
+            "span": [
+              24,
+              24
+            ],
+            "start": 9.58,
+            "end": 9.84,
+            "original": "really",
+            "suggestion": "",
+            "rationale": "filler/booster — cut it",
+            "score": 1.0,
+            "source": "lexicon"
+          },
+          {
+            "kind": "filler",
+            "word_index": 37,
+            "span": [
+              37,
+              37
+            ],
+            "start": 15.17,
+            "end": 15.72,
+            "original": "basically",
+            "suggestion": "",
+            "rationale": "Discourse filler: 'basically'.",
+            "score": 0.7,
+            "source": "lexicon"
+          },
+          {
+            "kind": "weasel",
+            "word_index": 39,
+            "span": [
+              39,
+              39
+            ],
+            "start": 15.99,
+            "end": 16.25,
+            "original": "thing",
+            "suggestion": "(be specific)",
+            "rationale": "weak word — prefer '(be specific)'",
+            "score": 1.0,
+            "source": "lexicon"
+          },
+          {
+            "kind": "weak_word",
+            "word_index": 45,
+            "span": [
+              45,
+              45
+            ],
+            "start": 19.37,
+            "end": 19.99,
+            "original": "utilize",
+            "suggestion": "use",
+            "rationale": "weak word — prefer 'use'",
+            "score": 1.0,
+            "source": "lexicon"
+          },
+          {
+            "kind": "filler",
+            "word_index": 49,
+            "span": [
+              49,
+              50
+            ],
+            "start": 21.85,
+            "end": 22.28,
+            "original": "you know",
+            "suggestion": "",
+            "rationale": "Filler phrase: 'you know'.",
+            "score": 0.7,
+            "source": "lexicon"
+          },
+          {
+            "kind": "filler",
+            "word_index": 51,
+            "span": [
+              51,
+              52
+            ],
+            "start": 22.53,
+            "end": 22.99,
+            "original": "i guess",
+            "suggestion": "",
+            "rationale": "Filler phrase: 'i guess'.",
+            "score": 0.7,
+            "source": "lexicon"
+          },
+          {
+            "kind": "hedge",
+            "word_index": 54,
+            "span": [
+              54,
+              54
+            ],
+            "start": 23.21,
+            "end": 23.43,
+            "original": "could",
+            "suggestion": null,
+            "rationale": "weak/hedging word — tighten or cut",
+            "score": 1.0,
+            "source": "lexicon"
+          },
+          {
+            "kind": "hedge",
+            "word_index": 55,
+            "span": [
+              55,
+              55
+            ],
+            "start": 23.51,
+            "end": 23.85,
+            "original": "maybe",
+            "suggestion": "",
+            "rationale": "filler/booster — cut it",
+            "score": 1.0,
+            "source": "lexicon"
+          }
+        ]
+      },
+      {
+        "name": "rhetorical_effectiveness",
+        "score": 25.0,
+        "weight": 0.16666666666666666,
+        "observed": {
+          "reason": "The last line undercuts the request it is meant to support."
+        },
+        "feedback": "End with a direct request the listener can say yes to.",
+        "evidence": [
+          {
+            "kind": "content_quote",
+            "word_index": 51,
+            "span": [
+              51,
+              56
+            ],
+            "start": 22.53,
+            "end": 24.37,
+            "original": "i guess it could maybe work",
+            "suggestion": null,
+            "rationale": "The last line undercuts the request it is meant to support.",
+            "score": 1.0,
+            "source": "llm"
+          }
+        ]
+      },
+      {
+        "name": "relevance",
+        "score": 70.0,
+        "weight": 0.16666666666666666,
+        "observed": {
+          "reason": "The points fit a results update, though the budget point is left hanging.",
+          "basis": "purpose"
+        },
+        "feedback": "Say how the budget change follows from this quarter's results.",
+        "evidence": [
+          {
+            "kind": "content_quote",
+            "word_index": 6,
+            "span": [
+              6,
+              11
+            ],
+            "start": 2.27,
+            "end": 5.02,
+            "original": "talk about our quarterly results",
+            "suggestion": null,
+            "rationale": "The points fit a results update, though the budget point is left hanging.",
+            "score": 1.0,
+            "source": "llm"
+          }
+        ]
+      }
+    ],
+    "unavailable": [],
+    "notes": []
+  },
+  "physical": {
+    "axis": "physical",
+    "score": 55.3,
+    "basis": "Measured from word timings. Speech recognition can drop ums, so the um count is a minimum.",
+    "criteria": [
+      {
+        "name": "pace",
+        "score": 100.0,
+        "weight": 0.25,
+        "observed": {
+          "articulation_sps": 5.03,
+          "elapsed_wpm": 130.5,
+          "rated_words": 51,
+          "chunks": [
+            {
+              "start": 0.0,
+              "end": 24.37,
+              "sps": 5.03
+            }
+          ]
+        },
+        "feedback": "You averaged 5.0 syllables per second while speaking, inside the 3.5 to 5.5 range that gets full points.",
+        "evidence": []
+      },
+      {
+        "name": "hesitation",
+        "score": 30.4,
+        "weight": 0.45,
+        "observed": {
+          "filled_pauses": 4,
+          "midclause_pauses": 4,
+          "repairs": 2,
+          "hesitation_boundaries": 6,
+          "hesitations_per_100w": 13.73,
+          "fluent_words": 51,
+          "deliberate_pauses": 0
+        },
+        "feedback": "Um or uh: 4. Mid-clause stalls over 0.7s: 4. Restarted or repeated words: 2. Longest stalls: 0:17 (2.2s after \"to,\"); 0:10 (1.0s after \"in,\"); 0:00 (0.9s after \"So,\"). Finish the phrase, then pause at its end.",
+        "evidence": [
+          {
+            "kind": "hesitation",
+            "word_index": 2,
+            "span": [
+              0,
+              2
+            ],
+            "start": 0.25,
+            "end": 1.2,
+            "original": "So, um, today",
+            "suggestion": null,
+            "rationale": "Hesitation: \"um,\", 0.9s mid-clause",
+            "score": 1.25,
+            "source": "rule"
+          },
+          {
+            "kind": "hesitation",
+            "word_index": 9,
+            "span": [
+              7,
+              9
+            ],
+            "start": 2.9,
+            "end": 3.83,
+            "original": "about, uh, our",
+            "suggestion": null,
+            "rationale": "Hesitation: \"uh,\", 0.9s mid-clause",
+            "score": 1.25,
+            "source": "rule"
+          },
+          {
+            "kind": "hesitation",
+            "word_index": 22,
+            "span": [
+              20,
+              22
+            ],
+            "start": 8.86,
+            "end": 9.17,
+            "original": "We, we saw",
+            "suggestion": null,
+            "rationale": "Hesitation: restart \"we\"",
+            "score": 1.0,
+            "source": "rule"
+          },
+          {
+            "kind": "hesitation",
+            "word_index": 29,
+            "span": [
+              27,
+              29
+            ],
+            "start": 10.85,
+            "end": 11.83,
+            "original": "in, um, revenue.",
+            "suggestion": null,
+            "rationale": "Hesitation: \"um,\", 1.0s mid-clause",
+            "score": 1.25,
+            "source": "rule"
+          },
+          {
+            "kind": "hesitation",
+            "word_index": 32,
+            "span": [
+              30,
+              32
+            ],
+            "start": 13.04,
+            "end": 13.33,
+            "original": "The the team",
+            "suggestion": null,
+            "rationale": "Hesitation: restart \"the\"",
+            "score": 1.0,
+            "source": "rule"
+          },
+          {
+            "kind": "hesitation",
+            "word_index": 45,
+            "span": [
+              43,
+              45
+            ],
+            "start": 17.17,
+            "end": 19.37,
+            "original": "to, uh, utilize",
+            "suggestion": null,
+            "rationale": "Hesitation: \"uh,\", 2.2s mid-clause",
+            "score": 1.25,
+            "source": "rule"
+          }
+        ]
+      },
+      {
+        "name": "vocal_variety",
+        "score": null,
+        "weight": 0.3,
+        "observed": {},
+        "feedback": "Not measured: acoustic analysis is off.",
+        "evidence": []
+      }
+    ],
+    "unavailable": [
+      "vocal_variety: acoustic analysis is off",
+      "gaze, gestures and posture: no video was read"
+    ],
+    "notes": []
+  },
   "dimensions": [
     {
       "dimension": "fillers",
@@ -1304,5 +1813,5 @@
     "rubric_status": "uncalibrated_heuristic",
     "rubric_evidence": "docs/evidence-map.md"
   },
-  "summary": "Overall 63.9/100 (developing). Biggest opportunities: fillers, hedging."
+  "summary": "Content: 40/100, lowest on argument evidence (20). Physical delivery: 55/100, lowest on hesitation (30)."
 }

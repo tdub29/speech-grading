@@ -49,7 +49,7 @@ _PAGE = Template(
   h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em;
        color:var(--muted); margin:30px 0 12px; }
   .dim { display:grid; grid-template-columns:140px 1fr 40px; align-items:center;
-         gap:12px; margin:8px 0; }
+         gap:12px; margin:8px 0 2px; }
   .dim .name { font-weight:600; }
   .bar { height:10px; background:#eef0f2; border-radius:6px; overflow:hidden; }
   .bar > i { display:block; height:100%; border-radius:6px; }
@@ -59,7 +59,7 @@ _PAGE = Template(
   .axis { background:#fff; border:1px solid var(--line); border-radius:12px; padding:4px 18px 14px; }
   .axis h2 { margin-top:14px; } .axis .none { font-size:20px; font-weight:600; color:var(--muted); }
   .muted { color:var(--muted); }
-  .tip { color:var(--muted); font-size:13px; margin:2px 0 8px; }
+  .tip { color:var(--muted); font-size:13px; margin:0 0 14px; }
   summary { cursor:pointer; color:var(--muted); margin:30px 0 12px; }
   .transcript { background:#fff; border:1px solid var(--line); border-radius:12px;
                 padding:18px 20px; line-height:2.1; }
@@ -83,7 +83,7 @@ _PAGE = Template(
   code { background:#f3f4f6; padding:1px 5px; border-radius:4px; }
 </style></head>
 <body><div class="wrap">
-  <h1>orator &mdash; speech report</h1>
+  <h1>Speech report</h1>
   <p class="sub">engine: {{ engine }} &nbsp;&middot;&nbsp; word-choice: {{ mode }}
      &nbsp;&middot;&nbsp; {{ total_words }} words / {{ duration }}s</p>
 
@@ -103,7 +103,7 @@ _PAGE = Template(
     {% if c.feedback %}<p class="tip">{{ c.feedback|e }}</p>{% endif %}
     {% endfor %}
     {% for n in a.notes %}<p class="tip">{{ n|e }}</p>{% endfor %}
-    {% if a.unavailable %}<p class="tip">Not in this input: {{ a.unavailable|join(", ")|e }}</p>{% endif %}
+    {% if a.unavailable %}<p class="tip">Not in this input: {{ a.unavailable|join("; ")|e }}</p>{% endif %}
     <p class="tip">{{ a.basis|e }}</p>
   </section>
   {% endfor %}
@@ -148,6 +148,7 @@ _PAGE = Template(
 )
 
 AXIS_TITLES = {"content": "Content", "physical": "Physical delivery"}
+LABELS = {"argument_evidence": "Argument and evidence"}
 _NO_SCORE = {"content": "Not judged yet", "physical": "Needs audio or word timing"}
 
 
@@ -165,12 +166,12 @@ def _axis_view(axis: AxisScore) -> dict:
         "title": AXIS_TITLES[axis.axis],
         "score": None if axis.score is None else round(axis.score),
         "missing": _NO_SCORE[axis.axis],
-        "criteria": [{"label": c.name.replace("_", " ").capitalize(),
+        "criteria": [{"label": LABELS.get(c.name, c.name.replace("_", " ").capitalize()),
                       "points": None if c.score is None else round(c.score),
                       "seen": bool(c.observed) and axis.score is not None,
                       "feedback": c.feedback} for c in axis.criteria],
         "notes": _pause_note(axis.notes),
-        "unavailable": axis.unavailable,
+        "unavailable": [u for u in axis.unavailable if u.split(":")[0] not in {c.name for c in axis.criteria}],
         "basis": axis.basis,
     }
 

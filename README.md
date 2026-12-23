@@ -1,14 +1,19 @@
 # orator: speech grading
 
-Orator is a Python CLI that grades spoken transcripts and audio on delivery (fillers, pace, pauses, monotone, energy) and content (vocabulary richness, readability, hedging words, repetitions). It also flags hesitation stumbles where a speaker pauses or uses a filler and reaches for a weak word, suggesting a stronger replacement.
+Orator is a Python CLI that gives a speech two separate scores:
 
-Core transcript analysis runs offline on CPU with no model download. Optional extras add verbatim speech-to-text, acoustic prosody analysis, and LLM word-choice enrichment. Scores are deterministic heuristics for practice and review, not clinical assessments.
+- **Content:** what was said. Clarity, structure, argument and evidence, wording, rhetorical effectiveness and relevance, judged from the words alone.
+- **Physical delivery:** how it was said. Pace, hesitation and vocal variety, measured from the recording.
+
+The two never mix. Adding an "um" cannot change the content score, and swapping the argument for an irrelevant one cannot change the delivery score. There is no combined score, because nothing here tests what one would mean. A signal that is missing (no audio, no video, no content judge) is reported as not measured and never guessed.
+
+Analysis runs offline on CPU with no model download. Optional extras add local speech-to-text, pitch and loudness measures, and video cues.
 
 ## Sample speech report
 
-![Orator report showing seven scoring dimensions and highlighted synthetic transcript](docs/images/orator-synthetic-report.jpg)
+![Orator report showing separate content and physical delivery scores above a highlighted synthetic transcript](docs/images/orator-synthetic-report.jpg)
 
-A synthetic timestamped transcript, analyzed with the offline lexicon. The report shows dimension scores and highlights fillers, hedges, repetitions, and hesitation-linked word choices. The rendered report is [examples/sample_report.html](examples/sample_report.html); GitHub shows its source, so download it and open it in a browser.
+A synthetic timestamped transcript, analyzed with the offline lexicon. The report shows both scores with one change to make per criterion, and highlights fillers, hedges, repetitions, and hesitation-linked word choices. The rendered report is [examples/sample_report.html](examples/sample_report.html); GitHub shows its source, so download it and open it in a browser.
 
 ## From recording to feedback
 
@@ -62,9 +67,21 @@ pip install -e ".[asr,acoustic]"
 orator talk.wav --backend faster-whisper --acoustic --html report.html
 ```
 
-### 3. Optional word-choice enrichment (`llm` extra or agent handoff)
+### 3. Score the content (an agent or a person reads the words)
 
-Core scoring runs locally without an API key. For deeper word-choice suggestions, use either the Anthropic API (`--llm`, which sends transcript text to Anthropic) or a two-step local JSON handoff:
+Content needs a reader, so orator writes a packet, and an agent or person fills it in. No API key is involved.
+
+```bash
+orator talk.wav --content-request --occasion "budget hearing" --audience "city council"
+# Fill in talk.wav.content-request.json as described inside it, save as reply.json, then:
+orator talk.wav --content-json reply.json --acoustic --html report.html
+```
+
+The packet holds only the words: no fillers, pauses, timings or delivery scores. Every scored criterion must quote the transcript word for word and name one change. Quotes that are not in the transcript are dropped and flagged. With `--group`, one packet per speaker goes to `--out-dir`, and `--content-json` takes a folder of `<speaker>.json` replies.
+
+### 4. Optional word-choice enrichment (`llm` extra or agent handoff)
+
+For deeper word-choice suggestions, use either the Anthropic API (`--llm`, which sends transcript text to Anthropic) or a two-step local JSON handoff:
 
 ```bash
 # Option A: Anthropic API (requires ANTHROPIC_API_KEY)
@@ -77,7 +94,7 @@ orator answer.txt --emit-request --html report.html
 orator answer.txt --wordchoice-json answer.txt.llm-response.json --html report.html
 ```
 
-### 4. Grade a video file (visual cues + audio ASR)
+### 5. Grade a video file (visual cues + audio ASR)
 
 ```bash
 orator talk.mp4 --mode zoom --html report.html
@@ -85,13 +102,13 @@ orator talk.mp4 --mode zoom --html report.html
 
 For video, orator pulls a 16 kHz WAV out with ffmpeg (on PATH) for ASR and prosody, and tracks smile, gaze, chin pitch and hand-to-face contact.
 
-Open `report.html` to view the overall score, dimension breakdown, and inline-highlighted transcript. A static sample output is checked in at [sample report](examples/sample_report.html).
+Open `report.html` to view both scores, the criteria behind them, and the highlighted transcript. A static sample output is checked in at [sample report](examples/sample_report.html).
 
 ## Input formats and video analysis
 
 Orator accepts text transcripts, audio recordings, or video files:
 
-- **Text transcripts (`.txt`, `.md`, `.vtt`, `.srt`):** Runs offline text analysis (fillers, weak words, vocabulary, readability). Skips timing dimensions automatically.
+- **Text transcripts (`.txt`, `.md`, `.vtt`, `.srt`):** Runs offline text analysis (fillers, weak words, vocabulary, readability). Physical delivery is not scored without timestamps.
 - **Timed transcripts (`.json`):** Canonical word-timestamp fixtures that enable pace and pause measures offline without model dependencies.
 - **Audio recordings (`.wav`, `.mp3`, any other extension):** Transcribed locally via ASR. Adding `--acoustic` measures pitch dynamics (F0 variation) and energy contour.
 - **Video recordings (`.mp4`, `.mov`, `.mkv`, `.webm`, `.avi`, `.m4v`):** Audio extracted with ffmpeg, transcribed via ASR, and analyzed for visual behavior. Without ffmpeg, ASR reads the video directly where the backend can, and prosody is skipped.
@@ -106,7 +123,7 @@ orator podcast.json --speaker SPEAKER_00 --html report.html
 
 ### Group mode (`--group`)
 
-`--group` grades every labelled speaker at once. It writes `<label>.html`/`.json` per speaker (the same report `--speaker <label>` gives) plus `group.html` and `group.json`: a leaderboard with word count and talk share, talk-share bars, the spread per dimension, and floor metrics (floor turns, backchannels, longest/median turn, response latency, overlapping starts, entropy balance). Each metric's exact definition is printed on the page. Speakers under 60 words (`group_min_words`) are listed but not graded. Pace and pauses separate speakers weakly (pauses lean on ASR punctuation, pace cuts any silence over 2 s), and the page footnotes that. `--group` cannot be combined with `--speaker`, and the video tier does not run.
+`--group` grades every labelled speaker at once. It writes `<label>.html`/`.json` per speaker (the same report `--speaker <label>` gives) plus `group.html` and `group.json`: each speaker's content and physical scores with word count and talk share, in order of talk share, talk-share bars, the spread per dimension, and floor metrics (floor turns, backchannels, longest/median turn, response latency, overlapping starts, entropy balance). Each metric's exact definition is printed on the page. Speakers under 60 words (`group_min_words`) are listed but not graded. Transcription tends to add punctuation where people pause, so some hesitations may go uncounted; the page footnotes that. `--group` cannot be combined with `--speaker`, and the video tier does not run.
 
 Input is any labelled transcript (timing metrics read n/a for VTT and `Name:` text, and share falls back to word share) or a folder with one audio track per speaker, such as a Zoom recording made with "record a separate audio file for each participant". Tracks must share time zero; orator warns when their lengths differ by more than 1 s. Overlap counts only exist for folder input.
 
@@ -146,7 +163,7 @@ Chin up runs only with `--camera-level`, since camera height alone changes how h
 
 Gaze on camera counts a frame only when the eyes face forward and the head is turned under 25 degrees. Posture (unscored) needs `pose_landmarker_lite.task` in the models folder ([download](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task)): `gesture_pct` is the share of frames with a wrist moving over half a shoulder width per second, `sway_sw` the shoulder-midpoint spread in shoulder widths, `shoulder_tilt_deg` the median shoulder tilt. Model file hashes are pinned in `visual.MODEL_SHA256`.
 
-Video cues are reported as counts, plus per-minute rates for clips of 60s or more. They do not change the overall score. Chin up and smile are measured against the speaker's own first 30 seconds, so a habit held from the start is never flagged. The visual tier tracks one face; `--speaker` does not choose which face.
+Video cues are reported as counts, plus per-minute rates for clips of 60s or more. They do not change either score. Chin up and smile are measured against the speaker's own first 30 seconds, so a habit held from the start is never flagged. The visual tier tracks one face; `--speaker` does not choose which face.
 
 ### Visual models location
 
@@ -165,16 +182,28 @@ orator talk.mp4 --visual-rows features.jsonl
 
 ## What it measures
 
-| Dimension | What it catches | Inputs required |
-|---|---|---|
-| Fillers | um, uh, like, you know, basically (pause-gated, context-aware). Stock Whisper drops many fillers, so the rate is a lower bound | text + timestamps |
-| Pace | words per minute against a target band, plus consistency over time | text + timestamps |
-| Pauses and fluency | mid-clause pauses, repetitions, false starts | text + timestamps |
-| Word choice / tripped-up | hesitation co-occurring with a weak word, plus replacement candidates | text + timestamps (+ optional LLM) |
-| Vocabulary | length-robust lexical diversity (MATTR / MTLD) | text |
-| Hedging | maybe, I think, kind of, very, really (density) | text |
-| Readability | spoken grade level | text |
-| Prosody (optional) | pitch range, energy dynamics, acoustic filled pauses | audio + `acoustic` extra |
+| Physical criterion | Weight | How it is measured | Inputs required |
+|---|---|---|---|
+| Pace | .25 | syllables per second of actual talking; full points from 3.5 to 5.5. Pauses do not count as slow talking | timestamps |
+| Hesitation | .45 | fillers, pauses inside a clause and restarts, per 100 words. One charge per spot, so an "um" inside a pause counts once. Pauses at commas and sentence ends are free | timestamps |
+| Vocal variety | .30 | spread of pitch and loudness while voiced, after removing recording level | audio + `acoustic` extra |
+
+| Content criterion | Question |
+|---|---|
+| Clarity | Can a listener follow each point? |
+| Structure | Does the order build toward something? |
+| Argument and evidence | Do the reasons and examples support the claim? |
+| Word choice | Are the words precise and right for the purpose? |
+| Rhetorical effectiveness | Do the devices serve the message? |
+| Relevance | Does it fit the occasion, audience or purpose? |
+
+A filler, a restart or an unwanted pause is delivery. A hedge, a vague word or a deliberate repetition is wording, so it belongs to content.
+
+The JSON report also keeps `overall_score` and the older per-dimension scores so existing scripts keep working. That number mixes both axes and is not validated.
+
+### How far to trust the scores
+
+SCORES_EVIDENCE
 
 ### How "tripped-up" detection works
 

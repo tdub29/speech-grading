@@ -1,0 +1,62 @@
+{
+  "judge": "example reply",
+  "relevance_basis": "purpose",
+  "criteria": [
+    {
+      "name": "clarity",
+      "score": 45,
+      "quotes": [
+        "the thing is we need to utilize our budget better"
+      ],
+      "reason": "The topic is clear, but the listener never learns what should change.",
+      "change": "State the one budget change you want in a single sentence."
+    },
+    {
+      "name": "structure",
+      "score": 40,
+      "quotes": [
+        "today i want to talk about our quarterly results",
+        "i guess it could maybe work"
+      ],
+      "reason": "It opens with the topic, then jumps from results to budget and stops without a close.",
+      "change": "Link the revenue result to the budget request, then end on the request."
+    },
+    {
+      "name": "argument_evidence",
+      "score": 20,
+      "quotes": [
+        "we saw a really big increase in revenue"
+      ],
+      "reason": "The main claim has no figure, period or cause.",
+      "change": "Give the revenue increase as a number and compare it with last quarter."
+    },
+    {
+      "name": "word_choice",
+      "score": 40,
+      "quotes": [
+        "pretty good",
+        "utilize our budget better"
+      ],
+      "reason": "Vague praise and business filler stand in for facts.",
+      "change": "Replace \"pretty good\" with the actual result."
+    },
+    {
+      "name": "rhetorical_effectiveness",
+      "score": 25,
+      "quotes": [
+        "i guess it could maybe work"
+      ],
+      "reason": "The last line undercuts the request it is meant to support.",
+      "change": "End with a direct request the listener can say yes to."
+    },
+    {
+      "name": "relevance",
+      "score": 70,
+      "quotes": [
+        "talk about our quarterly results"
+      ],
+      "reason": "The points fit a results update, though the budget point is left hanging.",
+      "change": "Say how the budget change follows from this quarter's results."
+    }
+  ]
+}
