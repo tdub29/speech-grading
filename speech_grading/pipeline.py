@@ -243,10 +243,12 @@ def add_visual(report: Report, t: Transcript, input_path: str, cfg: Config) -> R
     report.findings += res.pop("findings")
     report.metrics["visual"] = res
     if report.physical is not None:
-        report.physical.unavailable = [u for u in report.physical.unavailable if not u.startswith("gaze")]
+        gaze = res.get("gaze_on_camera_pct")
+        kept = [u for u in report.physical.unavailable if not u.startswith("gaze")]
+        report.physical.unavailable = kept + (["gaze: no face could be read in the video"] if gaze is None else [])
         seen = f"Face visible {res['quality']['face_visible_pct']:.0f}% of the time"
-        if res.get("gaze_on_camera_pct") is not None:
-            seen += f", eyes on the camera {res['gaze_on_camera_pct']:.0f}%"
+        if gaze is not None:
+            seen += f", eyes on the camera {gaze:.0f}%"
         rates = ", ".join(f"{k.replace('_', ' ')} {v}/min" for k, v in (res.get("rates_per_min") or {}).items())
         report.physical.criteria.append(Criterion(
             name="visible_behavior", observed={k: v for k, v in res.items() if k != "feature_rows"},
