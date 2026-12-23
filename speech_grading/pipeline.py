@@ -19,7 +19,10 @@ from .analysis.vocabulary import compute_vocabulary
 from .analysis.weak_words import detect_weak_words
 from .analysis.prosody import compute_prosody
 from .config import MODE_THRESHOLDS, Config
+from .content import content_axis, load_content_response
+from .delivery import compute_physical
 from .schema import (
+    Criterion,
     Finding,
     Report,
     Transcript,
@@ -106,7 +109,26 @@ def run_on_transcript(t: Transcript, cfg: Config) -> Report:
     wcs, wc_mode = analyze_word_choice(t, cfg)
     findings += _wordchoice_to_findings(t, wcs)
 
-    return score(t, findings, dim_scores, cfg, word_choice_mode=wc_mode)
+    report = score(t, findings, dim_scores, cfg, word_choice_mode=wc_mode)
+    report.physical = compute_physical(t, cfg)
+    report.physical.unavailable.append("gaze, gestures and posture: no video was read")
+    judgment = load_content_response(cfg.content_json, t) if cfg.content_json else None
+    report.content = content_axis(t, judgment)
+    report.summary = axes_summary(report)
+    return report
+
+
+def axes_summary(report: Report) -> str:
+    """One line per run: both scores and the lowest-scoring criterion of each axis."""
+    parts = []
+    for title, a in (("Content", report.content), ("Physical delivery", report.physical)):
+        scored = [c for c in a.criteria if c.score is not None]
+        if a.score is None:
+            parts.append(f"{title}: not scored.")
+        else:
+            low = min(scored, key=lambda c: c.score)
+            parts.append(f"{title}: {a.score:.0f}/100, lowest on {low.name.replace('_', ' ')} ({low.score:.0f}).")
+    return " ".join(parts)
 
 
 def find_ffmpeg() -> str | None:
@@ -222,6 +244,15 @@ def add_visual(report: Report, t: Transcript, input_path: str, cfg: Config) -> R
                                   camera_level=cfg.camera_level)
     report.findings += res.pop("findings")
     report.metrics["visual"] = res
+    if report.physical is not None:
+        report.physical.unavailable = [u for u in report.physical.unavailable if not u.startswith("gaze")]
+        seen = f"Face visible {res['quality']['face_visible_pct']:.0f}% of the time"
+        if res.get("gaze_on_camera_pct") is not None:
+            seen += f", eyes on the camera {res['gaze_on_camera_pct']:.0f}%"
+        rates = ", ".join(f"{k.replace('_', ' ')} {v}/min" for k, v in (res.get("rates_per_min") or {}).items())
+        report.physical.criteria.append(Criterion(
+            name="visible_behavior", observed={k: v for k, v in res.items() if k != "feature_rows"},
+            feedback=f"{seen}{'; ' + rates if rates else ''}. Observed, not scored."))
     if cfg.visual_rows:
         import json
 

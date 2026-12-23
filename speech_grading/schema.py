@@ -189,10 +189,34 @@ class DimensionScore(BaseModel):
     detail: dict[str, Any] = Field(default_factory=dict)
 
 
+class Criterion(BaseModel):
+    """One judged or measured part of an axis. ``score`` is None when it was not observed."""
+
+    name: str
+    score: Optional[float] = None  # 0-100
+    weight: float = 0.0
+    observed: dict[str, Any] = Field(default_factory=dict)  # the raw measurements behind the score
+    feedback: str = ""  # what the speaker can do about it
+    evidence: list[Finding] = Field(default_factory=list)
+
+
+class AxisScore(BaseModel):
+    """Content or physical delivery. ``score`` is None when nothing on the axis was observed."""
+
+    axis: Literal["content", "physical"]
+    score: Optional[float] = None  # 0-100, weighted mean of the scored criteria
+    basis: str = ""  # which signals or judge produced it
+    criteria: list[Criterion] = Field(default_factory=list)
+    unavailable: list[str] = Field(default_factory=list)  # signals this input did not carry
+    notes: list[Finding] = Field(default_factory=list)  # context, never scored (deliberate pauses)
+
+
 class Report(BaseModel):
     """Top-level graded result; serializes to JSON and drives the HTML renderer."""
 
-    overall_score: float = 0.0
+    overall_score: float = 0.0  # legacy composite, not validated; read content and physical
+    content: Optional[AxisScore] = None
+    physical: Optional[AxisScore] = None
     dimensions: list[DimensionScore] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
     transcript: Transcript = Field(default_factory=Transcript)

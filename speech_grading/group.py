@@ -220,16 +220,19 @@ def grade_group(t: Transcript, cfg: Config, tracks: Optional[dict[str, str]] = N
     min_words = cfg.thresholds.get("group_min_words", 60)
     reports, not_graded = {}, {}
     spoke = speakers(t)
+    stems = report_stems(labels)
     for s in labels:
         ts = t.filter_by_speaker(s) if s in spoke else None
         if ts is None or ts.total_words < min_words:
             not_graded[s] = ts.total_words if ts else 0
         else:
+            reply = os.path.join(cfg.content_json, stems[s] + ".json") if cfg.content_json else ""
+            sub.content_json = reply if os.path.isfile(reply) else None
             reports[s] = run_on_transcript(ts, sub)
     return {
         "reports": reports,
         "not_graded": not_graded,
-        "files": report_stems(list(reports)),
+        "files": {s: stems[s] for s in reports},
         "min_words": min_words,
         **group_metrics(t, overlap=bool(t.tracks)),
         "definitions": DEFINITIONS,

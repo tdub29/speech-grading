@@ -13,7 +13,7 @@ import json
 
 from jinja2 import Template
 
-from .schema import Finding, Report
+from .schema import AxisScore, Finding, Report
 
 # Per-word coloring priority (first match wins for the word's class).
 _KIND_PRIORITY = ["tripped_up", "filler", "hedge", "weasel", "intensifier", "weak_word",
@@ -43,21 +43,24 @@ _PAGE = Template(
   .wrap { max-width:880px; margin:0 auto; padding:40px 24px 80px; }
   h1 { font-size:22px; margin:0 0 2px; letter-spacing:-.01em; }
   .sub { color:var(--muted); margin:0 0 28px; }
-  .score { display:flex; align-items:baseline; gap:12px; margin:0 0 24px; }
+  .score { display:flex; align-items:baseline; gap:12px; margin:0 0 12px; min-height:62px; }
   .score .big { font-size:54px; font-weight:700; letter-spacing:-.02em; }
   .score .of { color:var(--muted); font-size:18px; }
-  .summary { background:#fff; border:1px solid var(--line); border-radius:12px;
-             padding:14px 16px; margin:0 0 28px; }
   h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em;
        color:var(--muted); margin:30px 0 12px; }
-  .dim { display:grid; grid-template-columns:140px 1fr 64px; align-items:center;
+  .dim { display:grid; grid-template-columns:140px 1fr 40px; align-items:center;
          gap:12px; margin:8px 0; }
   .dim .name { font-weight:600; }
   .bar { height:10px; background:#eef0f2; border-radius:6px; overflow:hidden; }
   .bar > i { display:block; height:100%; border-radius:6px; }
   .pts { text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); }
-  .b-excellent { background:#16a34a; } .b-good { background:#65a30d; }
-  .b-fair { background:#d97706; } .b-poor { background:#dc2626; }
+  .bar > i { background:#2563eb; }
+  .axes { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+  .axis { background:#fff; border:1px solid var(--line); border-radius:12px; padding:4px 18px 14px; }
+  .axis h2 { margin-top:14px; } .axis .none { font-size:20px; font-weight:600; color:var(--muted); }
+  .muted { color:var(--muted); }
+  .tip { color:var(--muted); font-size:13px; margin:2px 0 8px; }
+  summary { cursor:pointer; color:var(--muted); margin:30px 0 12px; }
   .transcript { background:#fff; border:1px solid var(--line); border-radius:12px;
                 padding:18px 20px; line-height:2.1; }
   .transcript span { border-radius:4px; padding:1px 1px; }
@@ -84,17 +87,27 @@ _PAGE = Template(
   <p class="sub">engine: {{ engine }} &nbsp;&middot;&nbsp; word-choice: {{ mode }}
      &nbsp;&middot;&nbsp; {{ total_words }} words / {{ duration }}s</p>
 
-  <div class="score"><span class="big">{{ overall }}</span><span class="of">/ 100</span></div>
-  <div class="summary">{{ summary }}</div>
-
-  <h2>Dimensions</h2>
-  {% for d in dims %}
-  <div class="dim">
-    <span class="name">{{ d.label }}</span>
-    <span class="bar"><i class="b-{{ d.band }}" style="width:{{ d.pct }}%"></i></span>
-    <span class="pts">{{ d.points }}</span>
-  </div>
+  <div class="axes">
+  {% for a in axes %}
+  <section class="axis">
+    <h2>{{ a.title }}</h2>
+    {% if a.score is not none %}<p class="score"><span class="big">{{ a.score }}</span><span class="of">/ 100</span></p>
+    {% else %}<p class="score"><span class="none">{{ a.missing }}</span></p>{% endif %}
+    {% for c in a.criteria %}
+    <div class="dim">
+      <span class="name">{{ c.label|e }}</span>
+      {% if c.points is not none %}<span class="bar"><i style="width:{{ c.points }}%"></i></span>
+      <span class="pts">{{ c.points }}</span>
+      {% else %}<span class="muted">{{ "seen, not scored" if c.seen else "not scored" }}</span><span class="pts"></span>{% endif %}
+    </div>
+    {% if c.feedback %}<p class="tip">{{ c.feedback|e }}</p>{% endif %}
+    {% endfor %}
+    {% for n in a.notes %}<p class="tip">{{ n|e }}</p>{% endfor %}
+    {% if a.unavailable %}<p class="tip">Not in this input: {{ a.unavailable|join(", ")|e }}</p>{% endif %}
+    <p class="tip">{{ a.basis|e }}</p>
+  </section>
   {% endfor %}
+  </div>
 
   <h2>Transcript</h2>
   <div class="transcript">{{ transcript_html }}</div>
@@ -110,9 +123,9 @@ _PAGE = Template(
   <h2>Stronger word suggestions</h2>
   <ul class="findings">
     {% for s in suggestions %}
-    <li><code>{{ s.original }}</code>
-        {% if s.suggestion %}&rarr; <span class="sg">{{ s.suggestion }}</span>{% else %}(cut it){% endif %}
-        &nbsp;<span class="sub">{{ s.rationale }}</span></li>
+    <li><code>{{ s.original|e }}</code>
+        {% if s.suggestion %}&rarr; <span class="sg">{{ s.suggestion|e }}</span>{% else %}(cut it){% endif %}
+        &nbsp;<span class="sub">{{ s.rationale|e }}</span></li>
     {% endfor %}
   </ul>
   {% endif %}
@@ -127,18 +140,39 @@ _PAGE = Template(
   </ul>
   {% endif %}
 
-  <h2>Metrics</h2>
+  <details><summary>All measurements</summary>
   <table class="metrics">
-    {% for k, v in metrics %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
-  </table>
+    {% for k, v in metrics %}<tr><td>{{ k|e }}</td><td>{{ v|e }}</td></tr>{% endfor %}
+  </table></details>
 </div></body></html>"""
 )
 
-_DIM_LABELS = {
-    "fillers": "Fillers", "pace": "Pace", "pauses": "Pauses / fluency",
-    "word_choice": "Word choice", "vocabulary": "Vocabulary",
-    "hedging": "Hedging", "readability": "Readability", "prosody": "Prosody",
-}
+AXIS_TITLES = {"content": "Content", "physical": "Physical delivery"}
+_NO_SCORE = {"content": "Not judged yet", "physical": "Needs audio or word timing"}
+
+
+def _pause_note(notes: list[Finding]) -> list[str]:
+    if not notes:
+        return []
+    top = max(notes, key=lambda n: n.end - n.start)
+    return [f"{len(notes)} pauses at the end of a phrase or sentence, the longest at "
+            f"{int(top.start // 60)}:{int(top.start % 60):02d} ({top.end - top.start:.1f}s). "
+            "These read as deliberate and are not scored."]
+
+
+def _axis_view(axis: AxisScore) -> dict:
+    return {
+        "title": AXIS_TITLES[axis.axis],
+        "score": None if axis.score is None else round(axis.score),
+        "missing": _NO_SCORE[axis.axis],
+        "criteria": [{"label": c.name.replace("_", " ").capitalize(),
+                      "points": None if c.score is None else round(c.score),
+                      "seen": bool(c.observed) and axis.score is not None,
+                      "feedback": c.feedback} for c in axis.criteria],
+        "notes": _pause_note(axis.notes),
+        "unavailable": axis.unavailable,
+        "basis": axis.basis,
+    }
 
 
 def highlight_transcript_html(report: Report) -> str:
@@ -192,15 +226,6 @@ def _primary_kind(findings: list[Finding]) -> str:
 
 
 def render_html(report: Report, out_path: str) -> None:
-    dims = [
-        {
-            "label": _DIM_LABELS.get(d.dimension, d.dimension),
-            "band": d.band,
-            "points": round(d.points),
-            "pct": round(d.points),
-        }
-        for d in report.dimensions
-    ]
     suggestions = []
     _seen_sug: set[str] = set()
     for f in report.findings:
@@ -220,9 +245,7 @@ def render_html(report: Report, out_path: str) -> None:
         mode=report.metadata.get("word_choice_mode", "?"),
         total_words=report.transcript.total_words,
         duration=round(report.transcript.duration_sec, 1),
-        overall=report.overall_score,
-        summary=report.summary,
-        dims=dims,
+        axes=[_axis_view(a) for a in (report.content, report.physical) if a is not None],
         transcript_html=highlight_transcript_html(report),
         suggestions=suggestions,
         visual=[f for f in report.findings if f.word_index < 0],
@@ -276,25 +299,25 @@ _GROUP_PAGE = Template(
   <p class="sub">{{ g.speakers }} speakers &middot; share basis: {{ g.share_basis }}
      &middot; word timing: {{ "yes" if g.timing else "no (timing metrics n/a)" }}</p>
 
-  <h2>Leaderboard</h2>
+  <h2>Speakers</h2>
   <div class="scroll"><table>
-    <tr><th>#</th><th class="l">speaker</th><th>overall</th><th>words</th><th>talk share</th>
+    <tr><th>#</th><th class="l">speaker</th><th>content</th><th>physical</th><th>words</th><th>talk share</th>
         <th>floor turns</th><th>longest turn s</th><th>latency median s</th>
         <th>overlaps made / received</th><th>backchannels</th></tr>
     {% for r in leaderboard %}{% set p = per[r.speaker] %}
     <tr><td>{{ loop.index }}</td><td class="l"><a href="{{ r.file }}">{{ r.speaker }}</a></td>
-        <td>{{ r.overall }}</td><td>{{ r.words }}</td><td>{{ "%.0f"|format(p.share * 100) }}%</td>
+        <td>{{ na(r.content) }}</td><td>{{ na(r.physical) }}</td><td>{{ r.words }}</td><td>{{ "%.0f"|format(p.share * 100) }}%</td>
         <td>{{ p.floor_turns }}</td><td>{{ na(p.longest_turn_s) }}</td><td>{{ na(p.response_latency_median_s) }}</td>
         <td>{{ na(p.overlaps_made) }} / {{ na(p.overlaps_received) }}</td><td>{{ p.backchannels }}</td></tr>
     {% endfor %}
     {% for s, n in not_graded.items() %}{% set p = per[s] %}
-    <tr class="muted"><td>-</td><td class="l">{{ s }}</td><td>not graded</td><td>{{ n }} (&lt; {{ min_words }})</td>
+    <tr class="muted"><td>-</td><td class="l">{{ s }}</td><td>not graded</td><td>n/a</td><td>{{ n }} (&lt; {{ min_words }})</td>
         <td>{{ "%.0f"|format(p.share * 100) }}%</td><td>{{ p.floor_turns }}</td><td>{{ na(p.longest_turn_s) }}</td>
         <td>{{ na(p.response_latency_median_s) }}</td><td>{{ na(p.overlaps_made) }} / {{ na(p.overlaps_received) }}</td>
         <td>{{ p.backchannels }}</td></tr>
     {% endfor %}
   </table></div>
-  <p class="muted" style="font-size:12px">Scores from short samples are noisy: compare word counts before comparing scores.</p>
+  <p class="muted" style="font-size:12px">Scores from short samples are noisy: compare word counts before comparing scores. Rows are ordered by talk share, not by score.</p>
 
   <h2>Talk share</h2>
   {% for s, p in per.items() %}
@@ -325,12 +348,17 @@ _GROUP_PAGE = Template(
 )
 
 
+def _shown(axis: AxisScore | None) -> int | None:
+    return None if axis is None or axis.score is None else round(axis.score)
+
+
 def group_summary(res: dict) -> dict:
     """JSON-safe view of a grade_group result (Reports reduced to scores)."""
     per = res["per_speaker"]
-    board = sorted(res["reports"].items(), key=lambda kv: -kv[1].overall_score)
+    board = sorted(res["reports"].items(), key=lambda kv: -per[kv[0]]["share"])
     leaderboard = [
         {"speaker": s, "file": res["files"][s] + ".html", "overall": r.overall_score,
+         "content": _shown(r.content), "physical": _shown(r.physical),
          "words": per[s]["words"], "share": per[s]["share"],
          "dimensions": {d.dimension: round(d.points, 1) for d in r.dimensions}}
         for s, r in board
