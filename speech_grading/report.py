@@ -152,6 +152,10 @@ LABELS = {"argument_evidence": "Argument and evidence"}
 _NO_SCORE = {"content": "Not judged yet", "physical": "Needs audio or word timing"}
 
 
+def _label(name: str) -> str:
+    return LABELS.get(name, name.replace("_", " ").capitalize())
+
+
 def _pause_note(notes: list[Finding]) -> list[str]:
     if not notes:
         return []
@@ -166,7 +170,7 @@ def _axis_view(axis: AxisScore) -> dict:
         "title": AXIS_TITLES[axis.axis],
         "score": None if axis.score is None else round(axis.score),
         "missing": _NO_SCORE[axis.axis],
-        "criteria": [{"label": LABELS.get(c.name, c.name.replace("_", " ").capitalize()),
+        "criteria": [{"label": _label(c.name),
                       "points": None if c.score is None else round(c.score),
                       "seen": bool(c.observed) and axis.score is not None,
                       "feedback": c.feedback} for c in axis.criteria],
@@ -265,7 +269,6 @@ def render_json(report: Report, out_path: str) -> None:
 # Group report (one page for a multi-speaker run; per-speaker pages use render_html)
 # --------------------------------------------------------------------------- #
 
-_WEAK_DIMS = ("pace", "pauses")
 
 _GROUP_PAGE = Template(
     """<!doctype html>
@@ -331,16 +334,16 @@ _GROUP_PAGE = Template(
      &middot; median response latency {{ na(g.response_latency_median_s) }} s</p>
 
   {% if spread %}
-  <h2>Spread per dimension</h2>
+  <h2>Spread per criterion</h2>
   <div class="scroll"><table>
-    <tr><th class="l">dimension</th><th class="l">lowest</th><th>pts</th><th class="l">highest</th><th>pts</th><th>spread</th></tr>
+    <tr><th class="l">criterion</th><th class="l">lowest</th><th>pts</th><th class="l">highest</th><th>pts</th><th>spread</th></tr>
     {% for d in spread %}
-    <tr><td>{{ d.dimension }}{% if d.weak %} *{% endif %}</td><td class="l">{{ d.low }}</td><td>{{ d.low_pts }}</td>
+    <tr><td>{{ d.dimension }}</td><td class="l">{{ d.low }}</td><td>{{ d.low_pts }}</td>
         <td class="l">{{ d.high }}</td><td>{{ d.high_pts }}</td><td>{{ d.spread }}</td></tr>
     {% endfor %}
   </table></div>
   {% endif %}
-  {% for n in notes %}<p class="note">* {{ n }}</p>{% endfor %}
+  {% for n in notes %}<p class="note">{{ n }}</p>{% endfor %}
 
   <h2>Definitions</h2>
   <dl>{% for k, v in definitions.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
@@ -361,15 +364,17 @@ def group_summary(res: dict) -> dict:
         {"speaker": s, "file": res["files"][s] + ".html", "overall": r.overall_score,
          "content": _shown(r.content), "physical": _shown(r.physical),
          "words": per[s]["words"], "share": per[s]["share"],
+         "criteria": {f"{AXIS_TITLES[a.axis]}: {_label(c.name).lower()}": round(c.score, 1)
+                      for a in (r.content, r.physical) for c in a.criteria if c.score is not None},
          "dimensions": {d.dimension: round(d.points, 1) for d in r.dimensions}}
         for s, r in board
     ]
     spread = []
-    for d in sorted({d for row in leaderboard for d in row["dimensions"]}):
-        pts = [(row["dimensions"][d], row["speaker"]) for row in leaderboard if d in row["dimensions"]]
+    for d in sorted({d for row in leaderboard for d in row["criteria"]}):
+        pts = [(row["criteria"][d], row["speaker"]) for row in leaderboard if d in row["criteria"]]
         lo, hi = min(pts), max(pts)
         spread.append({"dimension": d, "low": lo[1], "low_pts": lo[0], "high": hi[1],
-                       "high_pts": hi[0], "spread": round(hi[0] - lo[0], 1), "weak": d in _WEAK_DIMS})
+                       "high_pts": hi[0], "spread": round(hi[0] - lo[0], 1)})
     return {
         "leaderboard": leaderboard,
         "not_graded": res["not_graded"],

@@ -53,6 +53,23 @@ thresholds. Their relevant definitions and missing-data behavior are covered bel
 UI fonts, colors, licenses, model downloads and process limits do not define speech
 quality; limits that censor findings or data are explicitly included.
 
+### Content and physical delivery scores
+
+Source: [content.py](../speech_grading/content.py), [delivery.py](../speech_grading/delivery.py). These are the two
+scores the reports show. The composite described in the next section stays in the JSON for older scripts only.
+
+| Constant or rule | Current value | Evidence | Verdict | Recommended value/action |
+|---|---|---|---|---|
+| Separate scores, no combined score | content from words only; physical from timing and sound only | Crossed edits: delivery edits leave the content packet byte-identical, matched text swaps leave the physical score unchanged | supported | Keep apart; no weighting of one against the other has been tested |
+| Content criteria | six, 0 to 100 anchors, equal weights | One blind model judge against 15 raters on 72 debate openings: Spearman .69 for "good opening speech"; .50 when ranked only within each source of speech | partly | Keep equal weights; untested on talks, interviews and meetings |
+| Physical weights | pace .25; hesitation .45; vocal variety .30 | A: rate, pauses and pitch variation relate to listener ratings; these shares do not come from that literature | no evidence | Keep heuristic; a missing criterion is left out and the rest renormalized |
+| Pace band | full points 3.5 to 5.5 syllables per second of talking; falls by e at 1.5 outside | A: moderate articulation rates are preferred, with no agreed cutoffs | partly | Keep heuristic; elapsed words per minute is shown, not scored |
+| Hesitation curve | 100/(1 + rate/6), rate per 100 fluent words, one charge per word boundary, +.25 per extra signal there | M: location of the pause matters; the 6 is a guess | partly | Keep; pauses at punctuation are free |
+| Pause source | quiet spans in the audio when they agree with at least half the long word gaps, else word times | Inserted 1.5 s silences: transcription hides them, the audio does not | supported | Keep |
+| Unwritten sound | .15 to .75 s of sound between two quiet spans, with no word that fits inside | Found inserted pause-um-pause events that transcription dropped | partly | Counted as one stall, not as an um |
+| Bare um | only as transcribed | Whisper dropped every inserted um that had no silence around it | contradicted | The um count is a minimum; use a verbatim transcript when it matters |
+| Vocal variety | pitch SD 4 semitones and loudness SD 7 dB earn full points; pitch is .7 of it | A: wider pitch variation is associated with livelier ratings; the ceilings are guesses | partly | Keep heuristic |
+
 ### Composite score and labels
 
 Source: [config.py](../speech_grading/config.py), [scorer.py](../speech_grading/scorer.py).
