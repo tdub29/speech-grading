@@ -263,7 +263,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     try:
         report = run_pipeline(args.input, cfg, t)
-    except ValueError as e:  # a content reply that does not match this transcript
+    except (ValueError, OSError) as e:  # a reply that is missing or does not match this transcript
         print(f"orator: error: {e}", file=sys.stderr)
         return 2
     vis = report.metrics.get("visual")

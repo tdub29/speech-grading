@@ -27,7 +27,7 @@ from speech_grading.analysis.readability import compute_readability
 from speech_grading.analysis.repetitions import detect_anaphora
 from speech_grading.analysis.vocabulary import compute_vocabulary
 from speech_grading.analysis.weak_words import detect_weak_words
-from speech_grading.lexicons import FILLED_PAUSES
+from speech_grading.lexicons import is_um
 from speech_grading.schema import (
     AxisScore,
     Criterion,
@@ -187,10 +187,10 @@ def _split(surface: str, index: int = -1) -> list[_Token]:
 def _content_tokens(t: Transcript) -> list[_Token]:
     out: list[_Token] = []
     for i, w in enumerate(t.words):
-        if w.is_filled_pause or (w.normalized or normalize_token(w.text)) in FILLED_PAUSES:
+        if w.is_filled_pause or is_um(w.normalized or normalize_token(w.text)):
             continue
         for tok in _split(w.text, i):
-            if tok.text in FILLED_PAUSES:
+            if is_um(tok.text):
                 continue
             out.append(tok)
             for n in (1, 2):  # "the the", "in the in the": keep the last copy

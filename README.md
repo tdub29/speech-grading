@@ -77,7 +77,7 @@ orator talk.wav --content-request --occasion "budget hearing" --audience "city c
 orator talk.wav --content-json reply.json --acoustic --html report.html
 ```
 
-The packet holds only the words: no fillers, pauses, timings or delivery scores. Every scored criterion must quote the transcript word for word and name one change. Quotes that are not in the transcript are dropped and flagged. With `--group`, one packet per speaker goes to `--out-dir`, and `--content-json` takes a folder of `<speaker>.json` replies.
+The packet holds only the words: no ums or uhs, pauses, timings or delivery scores. Every scored criterion must quote the transcript word for word and name one change. Quotes that are not in the transcript are dropped and flagged. With `--group`, one packet per speaker goes to `--out-dir`, and `--content-json` takes a folder of `<speaker>.json` replies.
 
 ### 4. Optional word-choice enrichment (`llm` extra or agent handoff)
 
@@ -185,7 +185,7 @@ orator talk.mp4 --visual-rows features.jsonl
 | Physical criterion | Weight | How it is measured | Inputs required |
 |---|---|---|---|
 | Pace | .25 | syllables per second of actual talking; full points from 3.5 to 5.5. Pauses do not count as slow talking | timestamps |
-| Hesitation | .45 | fillers, pauses inside a clause and restarts, per 100 words. One charge per spot, so an "um" inside a pause counts once. Pauses at commas and sentence ends are free | timestamps |
+| Hesitation | .45 | ums and uhs, pauses inside a clause and restarts, per 100 words. One charge per spot, plus a quarter for each extra signal there, so an "um" inside a pause costs 1.25, not 2. Pauses at commas and sentence ends are free | timestamps |
 | Vocal variety | .30 | spread of pitch and loudness while voiced, after removing recording level | audio + `acoustic` extra |
 
 | Content criterion | Question |
@@ -197,7 +197,7 @@ orator talk.mp4 --visual-rows features.jsonl
 | Rhetorical effectiveness | Do the devices serve the message? |
 | Relevance | Does it fit the occasion, audience or purpose? |
 
-A filler, a restart or an unwanted pause is delivery. A hedge, a vague word or a deliberate repetition is wording, so it belongs to content.
+An "um", a restart or an unwanted pause is delivery. A "you know", a hedge, a vague word or a deliberate repetition is wording, so it belongs to content.
 
 The JSON report also keeps `overall_score` and the older per-dimension scores so existing scripts keep working. That number mixes both axes and is not validated.
 

@@ -78,15 +78,17 @@ def _boundary_for(t: Transcript, a: float, b: float, first: int = 0) -> int | No
     return None
 
 
-def pauses_by_boundary(t: Transcript) -> dict[int, list[tuple[float, float]]]:
+def pauses_by_boundary(t: Transcript, pause_long: float = 0.7) -> dict[int, list[tuple[float, float]]]:
     """Word index -> the pauses heard just before that word, from ``t.silences``.
 
     Whisper drops an "um" and stretches a neighbour over it, so a stall reads as two short
-    silences around a sound no word accounts for. Those two are returned as one pause."""
+    silences around a sound no word accounts for. Those two are returned as one pause, unless one is
+    already over ``pause_long`` seconds: that one counts by itself, and joining could only lose a stall."""
     words, spans = t.words, []
     starts, ends = [w.start for w in words], [w.end for w in words]
     for a, b in t.silences:
-        if spans and _UNWRITTEN_SEC[0] <= a - spans[-1][1] <= _UNWRITTEN_SEC[1]:
+        short = spans and max(b - a, spans[-1][1] - spans[-1][0]) <= pause_long
+        if short and _UNWRITTEN_SEC[0] <= a - spans[-1][1] <= _UNWRITTEN_SEC[1]:
             a0 = spans[-1][0]
             near = range(bisect.bisect_left(starts, a0 - 0.1), len(words))
             written = any(ends[k] <= b + 0.1 for k in itertools.takewhile(lambda k: starts[k] < b, near))

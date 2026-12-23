@@ -51,6 +51,16 @@ def _insert(t: Transcript, i: int, tokens: list[tuple[str, float]], before: floa
         turn_starts=[k + len(new) if k > i else k for k in t.turn_starts],
         acoustic_gaps={k + len(new) if k >= i else k: (grow(a), grow(b)) if k >= i else (a, b)
                        for k, (a, b) in t.acoustic_gaps.items()})
+    if t.silences:  # the audio hears the added quiet too
+        cut = words[i - 1].end if i else words[0].start
+        spans = [(a, b) if absorb or b <= cut else (grow(a), grow(b)) if a >= cut else (a, grow(b)) for a, b in t.silences]
+        if absorb:
+            spans = [p for a, b in spans for p in ([(a, new[0].start), (new[-1].end, b)]
+                                                   if a <= new[0].start and b >= new[-1].end else [(a, b)])]
+        elif not any(a <= cut < b for a, b in t.silences):
+            stop = cut + shift
+            spans += [(cut, new[0].start), (new[-1].end, stop)] if new else [(cut, stop)]
+        out.silences = sorted((a, b) for a, b in spans if b - a >= 0.25)
     return derive_transcript_fields(out)
 
 
@@ -278,9 +288,27 @@ def test_a_written_word_between_two_short_silences_is_not_an_um():
     assert _crit(compute_physical(t, CFG), "hesitation").score == 100
 
 
-def test_audio_overrules_a_gap_only_the_transcript_claims():
-    t = _timed(gaps={5: 0.6, 24: 1.2, 40: 1.2})
+@pytest.mark.parametrize("gaps,heard", [
+    ({5: 1.0, 24: 1.0, 40: 1.0}, [5]),  # one of three pauses heard: a noisy room
+    ({5: 1.0, 24: 1.0, 30: 1.0, 40: 1.0, 46: 0.6}, [5, 24]),
+    ({5: 0.9, 13: 1.4, 24: 0.4}, [5, 13, 24])])
+def test_no_hesitation_helps_when_the_audio_hears_only_some_pauses(gaps, heard):
+    t = _timed(gaps=gaps)
+    t.silences = [(t.words[i - 1].end, t.words[i].start) for i in heard]
+    assert _violations(t) == []
+
+
+def test_a_pause_added_between_two_stalls_does_not_join_them():
+    t = _timed()
     w = t.words
-    t.silences = [(w[23].end, w[24].start), (w[39].end, w[40].start)]
-    heard = {round(f.start, 2) for f in _crit(compute_physical(t, CFG), "hesitation").evidence}
-    assert round(w[4].end, 2) not in heard and heard
+    w[4].end, w[5].start, w[5].end, w[6].start = 2.3, 2.3, 5.2, 5.2  # two words stretched over it all
+    for x in w[6:]:
+        x.start, x.end = x.start + 3, x.end + 3
+    two = t.model_copy(update={"silences": [(2.0, 2.8), (4.2, 5.0)]})
+    three = t.model_copy(update={"silences": [(2.0, 2.8), (3.2, 3.8), (4.2, 5.0)]})
+    assert compute_physical(three, CFG).score <= compute_physical(two, CFG).score < compute_physical(t, CFG).score
+
+
+def test_long_spellings_of_um_count():
+    v = _insert(_timed(), 5, [("ummm", 0.3)])
+    assert _crit(compute_physical(v, CFG), "hesitation").observed["filled_pauses"] == 1

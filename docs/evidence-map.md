@@ -65,8 +65,8 @@ scores the reports show. The composite described in the next section stays in th
 | Physical weights | pace .25; hesitation .45; vocal variety .30 | A: rate, pauses and pitch variation relate to listener ratings; these shares do not come from that literature | no evidence | Keep heuristic; a missing criterion is left out and the rest renormalized |
 | Pace band | full points 3.5 to 5.5 syllables per second of talking; falls by e at 1.5 outside | A: moderate articulation rates are preferred, with no agreed cutoffs | partly | Keep heuristic; elapsed words per minute is shown, not scored |
 | Hesitation curve | 100/(1 + rate/6), rate per 100 fluent words, one charge per word boundary, +.25 per extra signal there | M: location of the pause matters; the 6 is a guess | partly | Keep; pauses at punctuation are free |
-| Pause source | quiet spans in the audio when they agree with at least half the long word gaps, else word times | Inserted 1.5 s silences: transcription hides them, the audio does not | supported | Keep |
-| Unwritten sound | .15 to .75 s of sound between two quiet spans, with no word that fits inside | Found inserted pause-um-pause events that transcription dropped | partly | Counted as one stall, not as an um |
+| Pause source | the longer of the word gap and the quiet spans heard there | Inserted 1.5 s silences: transcription hides them, the audio does not. Trusting audio alone let an added pause cancel others | supported | Keep |
+| Unwritten sound | .15 to .75 s of sound between two quiet spans of .7 s or less, with no word that fits inside | Found inserted pause-um-pause events that transcription dropped | partly | Counted as one stall, not as an um |
 | Bare um | only as transcribed | Whisper dropped every inserted um that had no silence around it | contradicted | The um count is a minimum; use a verbatim transcript when it matters |
 | Vocal variety | pitch SD 4 semitones and loudness SD 7 dB earn full points; pitch is .7 of it | A: wider pitch variation is associated with livelier ratings; the ceilings are guesses | partly | Keep heuristic |
 

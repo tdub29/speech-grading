@@ -7,6 +7,7 @@ denominator or the pitch and loudness samples. Wording is never judged here; tha
 
 from __future__ import annotations
 
+import bisect
 import math
 import os
 import re
@@ -17,7 +18,7 @@ from speech_grading.analysis.pace import compute_pace, count_syllables
 from speech_grading.analysis.repetitions import detect_repetitions
 from speech_grading.analysis.silence import pauses_by_boundary
 from speech_grading.config import Config
-from speech_grading.lexicons import FILLED_PAUSES
+from speech_grading.lexicons import is_um
 from speech_grading.schema import AxisScore, Criterion, Finding, Transcript, Word, normalize_token
 
 # Development choices to be tuned, not validated quality bands.
@@ -40,7 +41,7 @@ _CLOSERS = "[\"')\\]\u201d\u2019]*$"
 _STRONG = re.compile("(?:(?<!\\.)\\.|[?!;:\u2013\u2014]|--)" + _CLOSERS)
 _WEAK = re.compile("(?:,|\\.\\.|\u2026)" + _CLOSERS)
 _CLIPPED = re.compile(r"\w-$")
-# Listener noises: in FILLED_PAUSES, but they answer someone rather than stall.
+# Listener noises: `is_um` matches them, but they answer someone rather than stall.
 _BACKCHANNEL = {"mhm", "uh-huh", "huh"}
 # Doubled, these are stumbles even across an ASR comma ("the, the").
 _REPAIR = {"the", "a", "an", "and", "but", "or", "of", "to", "for", "with", "at", "from", "my", "our",
@@ -68,7 +69,7 @@ def _norm(w: Word) -> str:
 
 
 def _is_um(w: Word) -> bool:
-    return w.is_filled_pause or _norm(w) in FILLED_PAUSES
+    return w.is_filled_pause or is_um(_norm(w))
 
 
 def _clock(sec: float) -> str:
@@ -102,30 +103,28 @@ def _repairs(t: Transcript, turn: range) -> set[int]:
     return out
 
 
-def _covered(spans: list[tuple[float, float]]) -> float:
-    """Seconds covered by the union of ``spans``."""
-    total, reach = 0.0, -math.inf
+def _merged(spans) -> list[tuple[float, float]]:
+    """``spans`` in time order with overlaps joined."""
+    out: list[tuple[float, float]] = []
     for a, b in sorted(spans):
-        total += max(0.0, b - max(a, reach))
-        reach = max(reach, b)
-    return total
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
 
 
-def _audio_decides(t: Transcript) -> bool:
-    """Whether pauses can be timed from the audio alone: at least half the long gaps between words
-    hold a heard silence. Music or a noisy room hides silences, and then word times are all there is."""
-    gaps = [(t.words[i - 1].end, t.words[i].start) for i in range(1, len(t.words)) if t.gap_before(i) >= 0.5]
-    held = sum(any(x < b and y > a for x, y in t.silences) for a, b in gaps)
-    return bool(t.silences) and 2 * held >= len(gaps)
+def _covered(spans) -> float:
+    """Seconds covered by the union of ``spans``."""
+    return sum(b - a for a, b in _merged(spans))
 
 
-def _boundaries(t: Transcript) -> tuple[list[int], list[_Boundary]]:
+def _boundaries(t: Transcript, pause_long: float = 0.7) -> tuple[list[int], list[_Boundary]]:
     """(fluent word indices, every boundary between them, turn openings and endings included)."""
     words = t.words
     fluent_all: list[int] = []
     out: list[_Boundary] = []
-    heard = pauses_by_boundary(t)
-    audio_decides = _audio_decides(t)
+    heard = pauses_by_boundary(t, pause_long)
     for turn in _turns(t):
         repairs = _repairs(t, turn)
         fluent = [i for i in turn if _norm(words[i]) and not _is_um(words[i]) and i not in repairs]
@@ -147,11 +146,9 @@ def _boundaries(t: Transcript) -> tuple[list[int], list[_Boundary]]:
             texts = [words[i].text.strip() for i in ([a] if a is not None else []) + fixed]
             at_clause = any(_STRONG.search(x) for x in texts) or (
                 not ums and any(_WEAK.search(x) for x in texts))
-            quiet = [s for i in range(first_gap, hi + (b is not None)) for s in heard.get(i, [])]
-            if audio_decides and not ums and not fixed:
-                pause, hidden = _covered(quiet), quiet  # the audio is steadier than word times
-            else:
-                pause = _covered([(start, max(start, end)), *hidden, *quiet])
+            hidden += [s for i in range(first_gap, hi + (b is not None)) for s in heard.get(i, [])]
+            # Word times and audio together: trusting one alone lets a new pause cancel an older one.
+            pause = _covered([(start, max(start, end)), *hidden])
             if hidden and max(y - x for x, y in hidden) >= end - start:
                 start, end = max(hidden, key=lambda h: h[1] - h[0])
             out.append(_Boundary(a, b, ums, fixed, pause, start, end, at_clause))
@@ -161,13 +158,18 @@ def _boundaries(t: Transcript) -> tuple[list[int], list[_Boundary]]:
 def _rated_words(t: Transcript, fluent: list[int], cfg: Config) -> list[tuple[int, int, float]]:
     """(word index, syllables, phonation seconds) for each fluent word whose syllables are countable."""
     words = t.words
-    gaps = t.silences or list(t.acoustic_gaps.values())
+    gaps = _merged(t.silences or t.acoustic_gaps.values())
+    ends = [b for _, b in gaps]
     rows = []
     for i in fluent:
         w = words[i]
         syl = 0 if any(c.isdigit() for c in w.text) else count_syllables(w.text)
         if syl:  # "2024" has no countable letters: drop its time along with its syllables
-            silent = sum(max(0.0, min(w.end, b) - max(w.start, a)) for a, b in gaps)
+            silent = 0.0
+            for a, b in gaps[bisect.bisect_right(ends, w.start):]:
+                if a >= w.end:
+                    break
+                silent += min(w.end, b) - max(w.start, a)
             rows.append((i, syl, max(0.0, w.duration - silent)))
     cap = cfg.thresholds.get("wpm_word_cap_sec", 1.5)
     typical = statistics.median(d for _, _, d in rows) if rows else 0.0
@@ -319,14 +321,15 @@ def compute_physical(t: Transcript, cfg: Config) -> AxisScore:
     criteria: dict[str, Criterion] = {}
     missing: dict[str, str] = {}
     notes: list[Finding] = []
-    fluent, bounds = _boundaries(t) if t.has_timing else ([], [])
+    pause_long = cfg.thresholds.get("pause_long", 0.7)
+    fluent, bounds = _boundaries(t, pause_long) if t.has_timing else ([], [])
     rated = _rated_words(t, fluent, cfg)
     if sum(d for _, _, d in rated) <= 0:
         why = "no spoken words with timestamps" if t.has_timing else "the transcript has no word timestamps"
         missing = dict.fromkeys(weights, why)
     else:
         criteria["pace"] = _pace(t, rated, cfg)
-        crit, notes = _hesitation(t, fluent, bounds, cfg.thresholds.get("pause_long", 0.7))
+        crit, notes = _hesitation(t, fluent, bounds, pause_long)
         texts = [t.words[i].text.strip() for i in fluent]
         if any(_STRONG.search(x) or _WEAK.search(x) for x in texts):
             criteria["hesitation"] = crit

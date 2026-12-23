@@ -10,6 +10,7 @@ flagging legitimate content uses ("I feel *like* running", "*So*, the result is.
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # avoid a runtime import cycle; only needed for type hints
@@ -24,6 +25,13 @@ FILLED_PAUSES: set[str] = {
     "um", "umm", "uh", "uhh", "uhm", "er", "err", "erm", "ah", "ahh",
     "hmm", "hm", "mm", "mmm", "mhm", "uh-huh", "huh",
 }
+_STRETCHED_UM = re.compile(r"u+[hm]+|h+m+|m{2,}|a+h+|e+r+m*")
+
+
+def is_um(tok: str) -> bool:
+    """Any spelling of um, uh, er, ah or hmm ("ummm"). ``FILLED_PAUSES`` alone feeds the older scores."""
+    return tok in FILLED_PAUSES or bool(_STRETCHED_UM.fullmatch(tok))
+
 
 # Discourse-marker fillers whose "filler-ness" depends on context.
 CONTEXT_FILLERS: set[str] = {

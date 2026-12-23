@@ -84,7 +84,7 @@ _PAGE = Template(
 </style></head>
 <body><div class="wrap">
   <h1>Speech report</h1>
-  <p class="sub">engine: {{ engine }} &nbsp;&middot;&nbsp; word-choice: {{ mode }}
+  <p class="sub">engine: {{ engine|e }} &nbsp;&middot;&nbsp; word-choice: {{ mode }}
      &nbsp;&middot;&nbsp; {{ total_words }} words / {{ duration }}s</p>
 
   <div class="axes">
