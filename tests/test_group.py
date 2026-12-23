@@ -108,7 +108,7 @@ def test_cli_group_writes_reports(tmp_path, capsys):
         assert (out / f).is_file(), f
     assert not (out / "Cara.html").exists()
     page = (out / "group.html").read_text(encoding="utf-8")
-    assert "Alice" in page and "Bob" in page and "weakly" in page
+    assert "Alice" in page and "Bob" in page and "may go uncounted" in page
     summary = json.loads((out / "group.json").read_text(encoding="utf-8"))
     assert {r["speaker"] for r in summary["leaderboard"]} == {"Alice", "Bob"}
     assert "leaderboard:" in capsys.readouterr().out

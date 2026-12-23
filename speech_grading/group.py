@@ -59,10 +59,8 @@ DEFINITIONS: dict[str, str] = {
 }
 
 WEAK_NOTE = (
-    "Pace and pauses separate speakers weakly. Pauses lean on ASR punctuation: a long pause after a "
-    "comma or sentence end is weighted lower than a mid-clause one, and Whisper tends to punctuate "
-    "where people pause. Pace cuts any silence over 2 s from its clock. Both stay in the overall "
-    "score, so read spreads in these two dimensions with care."
+    "Pauses at commas and sentence ends are free; pauses inside a clause cost points. Transcription "
+    "tends to add punctuation where people pause, so some hesitations may go uncounted."
 )
 
 
