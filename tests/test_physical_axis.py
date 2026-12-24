@@ -331,3 +331,19 @@ def test_reported_length_is_the_silence_heard_not_the_word_gap():
 def test_long_spellings_of_um_count():
     v = _insert(_timed(), 5, [("ummm", 0.3)])
     assert _crit(compute_physical(v, CFG), "hesitation").observed["filled_pauses"] == 1
+
+
+def test_a_pause_at_the_limit_does_not_flip_on_float_error():
+    """Lengthening one pause moves every later word; a 0.70 s gap must stay on the same side of 0.7."""
+    text = "Thank you. We will finish the whole plan today and then go home.".split()
+
+    def score(first):
+        words, at = [], 0.0
+        for w in text:
+            at += {"finish": first, "whole": 0.70}.get(w, 0.0)
+            words.append(Word(text=w, start=at, end=at + 0.36))
+            at += 0.36
+        return compute_physical(derive_transcript_fields(Transcript(words=words)), CFG).score
+
+    scores = [score(0.9 + k / 100) for k in range(60)]
+    assert max(scores) == min(scores)

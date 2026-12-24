@@ -50,6 +50,11 @@ def find_silences(audio_path: str, min_sec: float, steady: bool = False) -> list
     return [(a, b) for a, b in spans if b - a >= min_sec]
 
 
+def longer(sec: float, limit: float) -> bool:
+    """``sec`` is over ``limit``, ignoring float error: a 0.70 s gap can compute as 0.7000000000000028."""
+    return sec > limit + 1e-6
+
+
 # Length of a voiced sound between two silences that can be an unwritten "um".
 _UNWRITTEN_SEC = (0.15, 0.75)
 _CLAUSE_END = (".", "?", "!", ",", ";", ":")
@@ -88,7 +93,7 @@ def pauses_by_boundary(t: Transcript, pause_long: float = 0.7) -> dict[int, list
     words, spans = t.words, []
     starts, ends = [w.start for w in words], [w.end for w in words]
     for a, b in t.silences:
-        short = spans and max(b - a, spans[-1][1] - spans[-1][0]) <= pause_long
+        short = spans and not longer(max(b - a, spans[-1][1] - spans[-1][0]), pause_long)
         if short and _UNWRITTEN_SEC[0] <= a - spans[-1][1] <= _UNWRITTEN_SEC[1]:
             a0 = spans[-1][0]
             near = range(bisect.bisect_left(starts, a0 - 0.1), len(words))

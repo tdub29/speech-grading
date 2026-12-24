@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 from speech_grading.analysis.pace import compute_pace, count_syllables
 from speech_grading.analysis.repetitions import detect_repetitions
-from speech_grading.analysis.silence import pauses_by_boundary
+from speech_grading.analysis.silence import longer, pauses_by_boundary
 from speech_grading.config import Config
 from speech_grading.lexicons import is_um
 from speech_grading.schema import AxisScore, Criterion, Finding, Transcript, Word, normalize_token
@@ -153,7 +153,7 @@ def _boundaries(t: Transcript, pause_long: float = 0.7) -> tuple[list[int], list
             if hidden and max(y - x for x, y in hidden) >= end - start:
                 start, end = max(hidden, key=lambda h: h[1] - h[0])
             quiet = _covered(hidden)
-            out.append(_Boundary(a, b, ums, fixed, pause, start, end, at_clause, quiet if quiet > pause_long else pause))
+            out.append(_Boundary(a, b, ums, fixed, pause, start, end, at_clause, quiet if longer(quiet, pause_long) else pause))
     return fluent_all, out
 
 
@@ -223,7 +223,7 @@ def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
     charge, stalls, evidence, notes = 0.0, [], [], []
     for b in bounds:
         at = b.b if b.b is not None else b.a
-        long = b.pause > pause_long
+        long = longer(b.pause, pause_long)
         stall = long and not b.at_clause
         n = len(b.ums) + len(b.repairs) + stall
         if not n:
