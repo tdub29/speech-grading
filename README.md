@@ -203,7 +203,22 @@ The JSON report also keeps `overall_score` and the older per-dimension scores so
 
 ### How far to trust the scores
 
-SCORES_EVIDENCE
+Tested once each. All but the last row use speech the scores were not built on. The current single score is the comparison; no outside product was tested.
+
+| Check | Result |
+|---|---|
+| Physical delivery against people's ratings of 26 conference talks | rank correlation .62 (95% range .26 to .86). The old delivery score reached .21. Words per minute alone reached .65, so this score is **not** shown to rank speakers better than speaking rate does |
+| Content against 15 raters on 72 short debate openings | .69 (.52 to .81). Word count reached -.01, the old wording score -.05. Part of this comes from telling types of speech apart: within one type it is .50 |
+| Added pause or "um", words and timing known exactly | lowered the physical score on 12 of 12 clips and never moved content |
+| The same edits, audio transcribed again | equal or lower on 10 of 12 clips. On one clip the score rose 2.3 points because the new transcript lost an unrelated pause; the target was 1.0 at most, so this check **failed** |
+| 26 older test edits (speed, pitch, loudness, pauses) | 22 moved the right measure. One pause edit that used to register no longer does, so this check **failed** too |
+
+What that means in use:
+
+- Two recordings of the same talk can differ by about 3 points from transcription alone. Treat smaller changes as no change.
+- Use the scores to find what to practise: where you stalled, how fast you talk, how flat you sound, which claim lacks support. Do not use them to rank people.
+- Transcription often drops a bare "um", so the count is a minimum.
+- Not tested: interviews, meetings, and any language but English.
 
 ### How "tripped-up" detection works
 

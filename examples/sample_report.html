@@ -16,7 +16,7 @@
   h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em;
        color:var(--muted); margin:30px 0 12px; }
   .dim { display:grid; grid-template-columns:140px 1fr 40px; align-items:center;
-         gap:12px; margin:8px 0; }
+         gap:12px; margin:8px 0 2px; }
   .dim .name { font-weight:600; }
   .bar { height:10px; background:#eef0f2; border-radius:6px; overflow:hidden; }
   .bar > i { display:block; height:100%; border-radius:6px; }
@@ -26,7 +26,7 @@
   .axis { background:#fff; border:1px solid var(--line); border-radius:12px; padding:4px 18px 14px; }
   .axis h2 { margin-top:14px; } .axis .none { font-size:20px; font-weight:600; color:var(--muted); }
   .muted { color:var(--muted); }
-  .tip { color:var(--muted); font-size:13px; margin:2px 0 8px; }
+  .tip { color:var(--muted); font-size:13px; margin:0 0 14px; }
   summary { cursor:pointer; color:var(--muted); margin:30px 0 12px; }
   .transcript { background:#fff; border:1px solid var(--line); border-radius:12px;
                 padding:18px 20px; line-height:2.1; }
@@ -50,7 +50,7 @@
   code { background:#f3f4f6; padding:1px 5px; border-radius:4px; }
 </style></head>
 <body><div class="wrap">
-  <h1>orator &mdash; speech report</h1>
+  <h1>Speech report</h1>
   <p class="sub">engine: fixture &nbsp;&middot;&nbsp; word-choice: offline-lexicon
      &nbsp;&middot;&nbsp; 53 words / 24.4s</p>
 
@@ -78,7 +78,7 @@
     <p class="tip">Link the revenue result to the budget request, then end on the request.</p>
     
     <div class="dim">
-      <span class="name">Argument evidence</span>
+      <span class="name">Argument and evidence</span>
       <span class="bar"><i style="width:20%"></i></span>
       <span class="pts">20</span>
       
@@ -142,7 +142,7 @@
     <p class="tip">Not measured: acoustic analysis is off.</p>
     
     
-    <p class="tip">Not in this input: vocal_variety: acoustic analysis is off, gaze, gestures and posture: no video was read</p>
+    <p class="tip">Not in this input: gaze, gestures and posture: no video was read</p>
     <p class="tip">Measured from word timings. Speech recognition can drop ums, so the um count is a minimum.</p>
   </section>
   

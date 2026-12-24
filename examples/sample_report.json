@@ -1751,7 +1751,8 @@
     ],
     "turn_starts": [],
     "tracks": {},
-    "acoustic_gaps": {}
+    "acoustic_gaps": {},
+    "silences": []
   },
   "metrics": {
     "total_words": 53,
