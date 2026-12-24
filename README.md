@@ -210,14 +210,14 @@ Tested once each. All but the last row use speech the scores were not built on. 
 | Physical delivery against people's ratings of 26 conference talks | rank correlation .62 (95% range .26 to .86). The old delivery score reached .21. Words per minute alone reached .65, so this score is **not** shown to rank speakers better than speaking rate does |
 | Content against 15 raters on 72 short debate openings | .69 (.52 to .81). Word count reached -.01, the old wording score -.05. Part of this comes from telling types of speech apart: within one type it is .50 |
 | Added pause or "um", words and timing known exactly | lowered the physical score on 12 of 12 clips and never moved content |
-| The same edits, audio transcribed again | equal or lower on 10 of 12 clips. On one clip the score rose 2.3 points because the new transcript lost an unrelated pause; the target was 1.0 at most, so this check **failed** |
-| 26 older test edits (speed, pitch, loudness, pauses) | 22 moved the right measure. One pause edit that used to register no longer does, so this check **failed** too |
+| The same edits, audio transcribed again | the 1.5 s pause was found on 12 of 12 clips but cost points on only 8, because the new transcript put a sentence end or comma beside the others. A bare "um" clearly lowered the score on 4 of 12. One clip rose 2.3 points where the limit was 1.0, so this check **failed**; a rounding bug behind it has been fixed since |
+| 26 older test edits (speed, pitch, loudness, pauses) | 22 moved the right measure: all 20 for speed, pitch and loudness, 2 of 5 pauses, 0 of 1 "um". One pause that used to register no longer does, so this check **failed** too |
 
 What that means in use:
 
-- Two recordings of the same talk can differ by about 3 points from transcription alone. Treat smaller changes as no change.
+- Two-minute copies of one recording, changed only in volume or by a pause at a sentence end, scored up to 5.2 points apart after transcription. Two real takes will differ at least that much, so ignore small changes.
 - Use the scores to find what to practise: where you stalled, how fast you talk, how flat you sound, which claim lacks support. Do not use them to rank people.
-- Transcription often drops a bare "um", so the count is a minimum.
+- Transcription often drops a bare "um", and can write a stall as the end of a sentence. Both counts are minimums.
 - Not tested: interviews, meetings, and any language but English.
 
 ### How "tripped-up" detection works
