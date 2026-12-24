@@ -175,7 +175,8 @@ def _axis_view(axis: AxisScore) -> dict:
                       "seen": bool(c.observed) and axis.score is not None,
                       "feedback": c.feedback} for c in axis.criteria],
         "notes": _pause_note(axis.notes),
-        "unavailable": [u for u in axis.unavailable if u.split(":")[0] not in {c.name for c in axis.criteria}],
+        "unavailable": [u.replace("_", " ") for u in axis.unavailable if not u.endswith(": not judged")
+                        and u.split(":")[0] not in {c.name for c in axis.criteria}],
         "basis": axis.basis,
     }
 
