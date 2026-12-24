@@ -320,6 +320,14 @@ def test_a_longer_stall_stays_on_its_side_of_a_stretched_word():
     assert compute_physical(longer, CFG).score <= compute_physical(t, CFG).score < 100
 
 
+def test_reported_length_is_the_silence_heard_not_the_word_gap():
+    t = _timed(gaps={5: 1.5})
+    a, b = t.words[4].end, t.words[5].start
+    t.silences = [(a + 0.3, b)]
+    crit = _crit(compute_physical(t, CFG), "hesitation")
+    assert f"{b - a - 0.3:.1f}s mid-clause" in crit.evidence[0].rationale
+
+
 def test_long_spellings_of_um_count():
     v = _insert(_timed(), 5, [("ummm", 0.3)])
     assert _crit(compute_physical(v, CFG), "hesitation").observed["filled_pauses"] == 1

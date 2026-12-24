@@ -62,6 +62,7 @@ class _Boundary:
     start: float
     end: float
     at_clause: bool
+    shown: float  # length to report: the silence itself when the audio heard it, else ``pause``
 
 
 def _norm(w: Word) -> str:
@@ -151,7 +152,8 @@ def _boundaries(t: Transcript, pause_long: float = 0.7) -> tuple[list[int], list
             pause = _covered([(start, max(start, end)), *hidden])
             if hidden and max(y - x for x, y in hidden) >= end - start:
                 start, end = max(hidden, key=lambda h: h[1] - h[0])
-            out.append(_Boundary(a, b, ums, fixed, pause, start, end, at_clause))
+            quiet = _covered(hidden)
+            out.append(_Boundary(a, b, ums, fixed, pause, start, end, at_clause, quiet if quiet > pause_long else pause))
     return fluent_all, out
 
 
@@ -227,7 +229,7 @@ def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
         if not n:
             if long:
                 notes.append(Finding(kind="deliberate_pause", word_index=at, start=b.start, end=b.end,
-                                     original=f"(pause {b.pause:.2f}s)", score=0.0,
+                                     original=f"(pause {b.shown:.2f}s)", score=0.0,
                                      rationale="Pause at a sentence or clause boundary. Not scored."))
             continue
         cost = 1.0 + SCORING["extra_signal"] * (n - 1)
@@ -236,7 +238,7 @@ def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
             stalls.append(b)
         parts = [f'"{words[i].text}"' for i in b.ums]
         parts += [f'restart "{words[i].text}"' for i in b.repairs]
-        parts += [f"{b.pause:.1f}s mid-clause"] if stall else []
+        parts += [f"{b.shown:.1f}s mid-clause"] if stall else []
         lo = b.a if b.a is not None else min(b.ums + b.repairs)
         hi = b.b if b.b is not None else max(b.ums + b.repairs)
         evidence.append(Finding(kind="hesitation", word_index=at, span=(lo, hi), start=b.start,
@@ -247,9 +249,9 @@ def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
     rate = 100.0 * charge / len(fluent)
     text = f"Um or uh: {ums}. Mid-clause stalls over {pause_long:g}s: {len(stalls)}. Restarted or repeated words: {repairs}."
     if stalls:
-        worst = sorted(stalls, key=lambda b: -b.pause)[:3]
+        worst = sorted(stalls, key=lambda b: -b.shown)[:3]
         text += " Longest stalls: " + "; ".join(
-            f"{_clock(b.start)} ({b.pause:.1f}s"
+            f"{_clock(b.start)} ({b.shown:.1f}s"
             + (f' after "{words[b.a].text}")' if b.a is not None else " at the start of a turn)") for b in worst)
         text += ". Finish the phrase, then pause at its end."
     elif evidence:
