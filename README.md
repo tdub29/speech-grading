@@ -215,7 +215,7 @@ Tested once each. All but the last row use speech the scores were not built on. 
 
 What that means in use:
 
-- Two-minute copies of one recording, changed only in volume or by a pause at a sentence end, scored up to 5.2 points apart after transcription. Two real takes will differ at least that much, so ignore small changes.
+- Two-minute copies of one recording, changed only in volume or by a pause at a sentence end, scored up to 5.2 points apart after transcription. Two real takes will probably differ by more, so ignore small changes.
 - Use the scores to find what to practise: where you stalled, how fast you talk, how flat you sound, which claim lacks support. Do not use them to rank people.
 - Transcription often drops a bare "um", and can write a stall as the end of a sentence. Both counts are minimums.
 - Not tested: interviews, meetings, and any language but English.
