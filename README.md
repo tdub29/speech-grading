@@ -208,14 +208,15 @@ Tested once each. All but the last row use speech the scores were not built on. 
 | Check | Result |
 |---|---|
 | Physical delivery against people's ratings of 26 conference talks | rank correlation .62 (95% range .26 to .86). The old delivery score reached .21. Words per minute alone reached .65, so this score is **not** shown to rank speakers better than speaking rate does |
+| Physical delivery against experts' fluency and prosody ratings of 125 Mandarin speakers reading English | .60 (.46 to .72). The old delivery score reached .65 and words per minute .68, so the gain over the old score on conference talks did **not** repeat here |
 | Content against 15 raters on 72 short debate openings | .69 (.52 to .81). Word count reached -.01, the old wording score -.05. Part of this comes from telling types of speech apart: within one type it is .50 |
 | Added pause or "um", words and timing known exactly | lowered the physical score on 12 of 12 clips and never moved content |
-| The same edits, audio transcribed again | the 1.5 s pause was found on 12 of 12 clips but cost points on only 8, because the new transcript put a sentence end or comma beside the others. A bare "um" clearly lowered the score on 4 of 12. One clip rose 2.3 points where the limit was 1.0, so this check **failed**; a rounding bug behind it has been fixed since |
+| The same edits, audio transcribed again, on two sets of 12 talks | the 1.5 s pause was found on 24 of 24 clips but cost points on only 14, usually because the new transcript put a sentence end or comma beside the others. A bare "um" cost a point or more on 7 of 24. The limit was a 1.0 point rise: the first set had one of 2.3 and the second reached 2.3 again, so this check **failed twice**. The rises above 1.0 came from pauses elsewhere in the talk that the new transcript timed, punctuated or worded differently |
 | 26 older test edits (speed, pitch, loudness, pauses) | 22 moved the right measure: all 20 for speed, pitch and loudness, 2 of 5 pauses, 0 of 1 "um". One pause that used to register no longer does, so this check **failed** too |
 
 What that means in use:
 
-- Two-minute copies of one recording, changed only in volume or by a pause at a sentence end, scored up to 5.2 points apart after transcription. Two real takes will probably differ by more, so ignore small changes.
+- Two-minute copies of one recording, changed only in volume or by a pause at a sentence end, scored up to 5.2 points apart after transcription. A volume change alone moved one clip by 4.2, more than it moved the old score. Two real takes will probably differ by more, so ignore small changes.
 - Use the scores to find what to practise: where you stalled, how fast you talk, how flat you sound, which claim lacks support. Do not use them to rank people.
 - Transcription often drops a bare "um", and can write a stall as the end of a sentence. Both counts are minimums.
 - Not tested: interviews, meetings, and any language but English.
