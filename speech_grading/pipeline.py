@@ -19,7 +19,10 @@ from .analysis.vocabulary import compute_vocabulary
 from .analysis.weak_words import detect_weak_words
 from .analysis.prosody import compute_prosody
 from .config import MODE_THRESHOLDS, Config
+from .content import content_axis, load_content_response
+from .delivery import compute_physical
 from .schema import (
+    Criterion,
     Finding,
     Report,
     Transcript,
@@ -48,6 +51,7 @@ def _attach_acoustic_silences(t: Transcript, cfg: Config) -> None:
 
         # shortcut: loads the audio a second time (prosody loads it again); share the load if grading time matters.
         attach_silences(t, find_silences(t.audio_path, cfg.thresholds.get("pause_long", 0.7)))
+        t.silences = find_silences(t.audio_path, 0.25, steady=True)
     except ImportError:  # librosa missing: prosody already says so; word gaps stand alone
         return
 
@@ -77,7 +81,7 @@ def _wordchoice_to_findings(t: Transcript, wcs: list[WordChoiceFinding]) -> list
 
 def run_on_transcript(t: Transcript, cfg: Config) -> Report:
     """Run the full analysis + scoring stack over an already-built Transcript."""
-    if cfg.speaker:
+    if cfg.speaker and not t.turn_starts:  # turn_starts: load_input already filtered it
         t = t.filter_by_speaker(cfg.speaker)
     _attach_acoustic_silences(t, cfg)
     findings: list[Finding] = []
@@ -106,7 +110,26 @@ def run_on_transcript(t: Transcript, cfg: Config) -> Report:
     wcs, wc_mode = analyze_word_choice(t, cfg)
     findings += _wordchoice_to_findings(t, wcs)
 
-    return score(t, findings, dim_scores, cfg, word_choice_mode=wc_mode)
+    report = score(t, findings, dim_scores, cfg, word_choice_mode=wc_mode)
+    report.physical = compute_physical(t, cfg)
+    report.physical.unavailable.append("gaze, gestures and posture: no video was read")
+    judgment = load_content_response(cfg.content_json, t) if cfg.content_json else None
+    report.content = content_axis(t, judgment)
+    report.summary = axes_summary(report)
+    return report
+
+
+def axes_summary(report: Report) -> str:
+    """One line per run: both scores and the lowest-scoring criterion of each axis."""
+    parts = []
+    for title, a in (("Content", report.content), ("Physical delivery", report.physical)):
+        scored = [c for c in a.criteria if c.score is not None]
+        if a.score is None:
+            parts.append(f"{title}: not scored.")
+        else:
+            low = min(scored, key=lambda c: c.score)
+            parts.append(f"{title}: {a.score:.0f}/100, lowest on {low.name.replace('_', ' ')} ({low.score:.0f}).")
+    return " ".join(parts)
 
 
 def find_ffmpeg() -> str | None:
@@ -141,21 +164,17 @@ def extract_audio_from_video(video_path: str) -> str:
         "-ac", "1",
         out_path,
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        if os.path.exists(out_path):
-            try:
-                os.remove(out_path)
-            except OSError:
-                pass
-        raise RuntimeError(f"ffmpeg audio extraction failed (code {res.returncode}): {res.stderr.strip()}")
 
     def _cleanup():
-        if os.path.exists(out_path):
-            try:
-                os.remove(out_path)
-            except OSError:
-                pass
+        try:
+            os.remove(out_path)
+        except OSError:
+            pass
+
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        _cleanup()
+        raise RuntimeError(f"ffmpeg audio extraction failed (code {res.returncode}): {res.stderr.strip()}")
 
     atexit.register(_cleanup)
     return out_path
@@ -167,7 +186,8 @@ def load_input(input_path: str, cfg: Config) -> Transcript:
     ``.json`` -> timed Transcript fixture; ``.txt/.md/.vtt/.srt`` -> text-only
     Transcript (no timestamps); a directory -> one audio track per speaker, merged
     (see :func:`speech_grading.group.load_multitrack`); anything else -> transcribe
-    via the ASR backend.
+    via the ASR backend. ``cfg.speaker`` keeps only that speaker's words, so handoff,
+    scoring and visual share one index space.
     """
     ext = os.path.splitext(input_path)[1].lower()
     if os.path.isdir(input_path):
@@ -199,7 +219,7 @@ def load_input(input_path: str, cfg: Config) -> Transcript:
 
             diarize(t, audio_path, cfg.diarize_speakers, cfg.diarize_names)
         t = derive_transcript_fields(t)
-    return t
+    return t.filter_by_speaker(cfg.speaker) if cfg.speaker else t
 
 
 def add_visual(report: Report, t: Transcript, input_path: str, cfg: Config) -> Report:
@@ -222,6 +242,17 @@ def add_visual(report: Report, t: Transcript, input_path: str, cfg: Config) -> R
                                   camera_level=cfg.camera_level)
     report.findings += res.pop("findings")
     report.metrics["visual"] = res
+    if report.physical is not None:
+        gaze = res.get("gaze_on_camera_pct")
+        kept = [u for u in report.physical.unavailable if not u.startswith("gaze")]
+        report.physical.unavailable = kept + (["gaze: no face could be read in the video"] if gaze is None else [])
+        seen = f"Face visible {res['quality']['face_visible_pct']:.0f}% of the time"
+        if gaze is not None:
+            seen += f", eyes on the camera {gaze:.0f}%"
+        rates = ", ".join(f"{k.replace('_', ' ')} {v}/min" for k, v in (res.get("rates_per_min") or {}).items())
+        report.physical.criteria.append(Criterion(
+            name="visible_behavior", observed={k: v for k, v in res.items() if k != "feature_rows"},
+            feedback=f"{seen}{'; ' + rates if rates else ''}. Observed, not scored."))
     if cfg.visual_rows:
         import json
 
@@ -231,11 +262,10 @@ def add_visual(report: Report, t: Transcript, input_path: str, cfg: Config) -> R
     return report
 
 
-def run_pipeline(input_path: str, cfg: Config) -> Report:
-    """Full run. If ``input_path`` is a Transcript JSON/text, skip ASR; else transcribe."""
-    t = load_input(input_path, cfg)
-    if cfg.speaker:
-        t = t.filter_by_speaker(cfg.speaker)
+def run_pipeline(input_path: str, cfg: Config, t: Transcript | None = None) -> Report:
+    """Full run: load, grade, add the visual tier. Pass ``t`` if :func:`load_input` already ran."""
+    if t is None:
+        t = load_input(input_path, cfg)
     return add_visual(run_on_transcript(t, cfg), t, input_path, cfg)
 
 

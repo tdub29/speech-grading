@@ -11,9 +11,8 @@ import json
 import os
 import wave
 
-from ..lexicons import FILLED_PAUSES
-from ..schema import Transcript, Word, normalize_token
-from .base import ASRBackend, normalize_confidence
+from ..schema import Transcript
+from .base import ASRBackend, make_word, normalize_confidence
 
 
 class VoskBackend(ASRBackend):
@@ -50,12 +49,6 @@ class VoskBackend(ASRBackend):
                 confs.append(float(tok.get("conf", 1.0)))
 
         confidences = normalize_confidence(confs, self.engine_id)
-        words = []
-        for (text, start, end), conf in zip(raw, confidences):
-            norm = normalize_token(text)
-            words.append(
-                Word(text=text, start=start, end=end, confidence=conf,
-                     is_filled_pause=norm in FILLED_PAUSES, normalized=norm)
-            )
+        words = [make_word(*tok, conf) for tok, conf in zip(raw, confidences)]
         return Transcript(words=words, audio_path=audio_path, engine=self.engine_id,
                           sample_rate=wf.getframerate())

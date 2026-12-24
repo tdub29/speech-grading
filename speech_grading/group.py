@@ -15,28 +15,6 @@ import statistics
 import sys
 from typing import Optional
 
-
-def interruption_free_streaks(turns: list[list], labels: list[str], tol: float = 0.2) -> dict[str, int]:
-    result = {s: 0 for s in labels}
-    
-    for spk in labels:
-        cur = 0
-        best = 0
-        for turn in turns:
-            if turn[0] == spk:
-                interrupted = any(
-                    other != spk and turn[1] <= o_start and o_start + tol < turn[2]
-                    for other, o_start, o_end in turns
-                )
-                if interrupted:
-                    cur = 0
-                else:
-                    cur += 1
-                    best = max(best, cur)
-        result[spk] = best
-    
-    return result
-
 from .config import Config
 from .pipeline import run_on_transcript
 from .schema import Transcript, clean_words, derive_transcript_fields, speaker_turns
@@ -81,10 +59,8 @@ DEFINITIONS: dict[str, str] = {
 }
 
 WEAK_NOTE = (
-    "Pace and pauses separate speakers weakly. Pauses lean on ASR punctuation: a long pause after a "
-    "comma or sentence end is weighted lower than a mid-clause one, and Whisper tends to punctuate "
-    "where people pause. Pace cuts any silence over 2 s from its clock. Both stay in the overall "
-    "score, so read spreads in these two dimensions with care."
+    "Pauses at commas and sentence ends are free; pauses inside a clause cost points. Transcription "
+    "tends to add punctuation where people pause, so some hesitations may go uncounted."
 )
 
 
@@ -131,6 +107,28 @@ def _is_backchannel(rs: list, i: int, multitrack: bool = False) -> bool:
         return False
     before, after = rs[i - 1][0], rs[i + 1][0]
     return before == after and before not in (None, spk)
+
+
+def interruption_free_streaks(turns: list[list], labels: list[str], tol: float = 0.2) -> dict[str, int]:
+    result = {s: 0 for s in labels}
+
+    for spk in labels:
+        cur = 0
+        best = 0
+        for turn in turns:
+            if turn[0] == spk:
+                interrupted = any(
+                    other != spk and turn[1] <= o_start and o_start + tol < turn[2]
+                    for other, o_start, o_end in turns
+                )
+                if interrupted:
+                    cur = 0
+                else:
+                    cur += 1
+                    best = max(best, cur)
+        result[spk] = best
+
+    return result
 
 
 def group_metrics(t: Transcript, overlap: bool) -> dict:
@@ -220,16 +218,19 @@ def grade_group(t: Transcript, cfg: Config, tracks: Optional[dict[str, str]] = N
     min_words = cfg.thresholds.get("group_min_words", 60)
     reports, not_graded = {}, {}
     spoke = speakers(t)
+    stems = report_stems(labels)
     for s in labels:
         ts = t.filter_by_speaker(s) if s in spoke else None
         if ts is None or ts.total_words < min_words:
             not_graded[s] = ts.total_words if ts else 0
         else:
+            reply = os.path.join(cfg.content_json, stems[s] + ".json") if cfg.content_json else ""
+            sub.content_json = reply if os.path.isfile(reply) else None
             reports[s] = run_on_transcript(ts, sub)
     return {
         "reports": reports,
         "not_graded": not_graded,
-        "files": report_stems(list(reports)),
+        "files": {s: stems[s] for s in reports},
         "min_words": min_words,
         **group_metrics(t, overlap=bool(t.tracks)),
         "definitions": DEFINITIONS,

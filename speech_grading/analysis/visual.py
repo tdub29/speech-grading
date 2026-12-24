@@ -161,6 +161,12 @@ def extract_frames(path: str | Path, fps: float = 10.0, models: str | Path | Non
     missing = [m for m in MODELS if not (md / m).is_file()]
     if missing:
         raise VisualUnavailable(f"missing model files in {md}: {', '.join(missing)}")
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        raise VisualUnavailable(f"cannot open video: {path}")
+    if cap.get(cv2.CAP_PROP_FRAME_WIDTH) <= 0:  # sound only: Windows' reader would wait for a frame forever
+        cap.release()
+        raise VisualUnavailable(f"no picture in {path}, only sound")
     face = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
         base_options=mpt.BaseOptions(model_asset_path=str(md / MODELS[0])),
         running_mode=vision.RunningMode.VIDEO, output_face_blendshapes=True,
@@ -178,9 +184,6 @@ def extract_frames(path: str | Path, fps: float = 10.0, models: str | Path | Non
         pose = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
             base_options=mpt.BaseOptions(model_asset_path=str(md / POSE_MODEL)),
             running_mode=vision.RunningMode.VIDEO, num_poses=1))
-    cap = cv2.VideoCapture(str(path))
-    if not cap.isOpened():
-        raise VisualUnavailable(f"cannot open video: {path}")
     frames, next_t, step = [], 0.0, 1.0 / fps
     last_ms, idx, box, n = -1, -1, None, 0
     native_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0

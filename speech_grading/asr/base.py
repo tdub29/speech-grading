@@ -12,7 +12,8 @@ from __future__ import annotations
 import math
 from abc import ABC, abstractmethod
 
-from ..schema import Transcript
+from ..lexicons import FILLED_PAUSES
+from ..schema import Transcript, Word, normalize_token
 
 
 class LicenseError(RuntimeError):
@@ -29,6 +30,13 @@ class ASRBackend(ABC):
     def transcribe(self, audio_path: str) -> Transcript:
         """Transcribe an audio file into a canonical, verbatim Transcript."""
         raise NotImplementedError
+
+
+def make_word(text: str, start: float, end: float, confidence: float | None) -> Word:
+    """One engine token as a canonical Word, with filled pauses flagged."""
+    norm = normalize_token(text)
+    return Word(text=text.strip(), start=start, end=end, confidence=confidence,
+                is_filled_pause=norm in FILLED_PAUSES, normalized=norm)
 
 
 # Engines whose per-word score is already a linear probability in [0, 1].
@@ -61,5 +69,5 @@ def normalize_confidence(values: list[float], engine: str) -> list[float]:
     return out
 
 
-def _clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
-    return max(lo, min(hi, x))
+def _clamp(x: float) -> float:
+    return max(0.0, min(1.0, x))

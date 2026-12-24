@@ -35,38 +35,23 @@ _BUILTIN_FREQ: dict[str, float] = {  # Lg10 word frequency (higher = more common
     "use": 4.6, "many": 4.5, "because": 4.9, "now": 5.2, "several": 3.3,
 }
 
+_BUILTIN = {"concreteness.csv": _BUILTIN_CONCRETENESS, "subtlex.csv": _BUILTIN_FREQ}
 
-@lru_cache(maxsize=1)
-def _concreteness_table() -> dict[str, float]:
-    table = dict(_BUILTIN_CONCRETENESS)
-    path = os.path.join(_DATA_DIR, "concreteness.csv")
+
+@lru_cache(maxsize=None)
+def _table(filename: str, columns: tuple[str, ...]) -> dict[str, float]:
+    """The built-in table for ``filename``, extended by the full CSV when it is present."""
+    table = dict(_BUILTIN[filename])
+    path = os.path.join(_DATA_DIR, filename)
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
             wcol = _pick(reader.fieldnames, ("Word", "word"))
-            ccol = _pick(reader.fieldnames, ("Conc.M", "concreteness", "Conc_M"))
-            if wcol and ccol:
+            vcol = _pick(reader.fieldnames, columns)
+            if wcol and vcol:
                 for row in reader:
                     try:
-                        table[row[wcol].strip().lower()] = float(row[ccol])
-                    except (ValueError, KeyError, TypeError):
-                        continue
-    return table
-
-
-@lru_cache(maxsize=1)
-def _frequency_table() -> dict[str, float]:
-    table = dict(_BUILTIN_FREQ)
-    path = os.path.join(_DATA_DIR, "subtlex.csv")
-    if os.path.exists(path):
-        with open(path, "r", encoding="utf-8", newline="") as fh:
-            reader = csv.DictReader(fh)
-            wcol = _pick(reader.fieldnames, ("Word", "word"))
-            fcol = _pick(reader.fieldnames, ("Lg10WF", "Lg10Wf", "frequency"))
-            if wcol and fcol:
-                for row in reader:
-                    try:
-                        table[row[wcol].strip().lower()] = float(row[fcol])
+                        table[row[wcol].strip().lower()] = float(row[vcol])
                     except (ValueError, KeyError, TypeError):
                         continue
     return table
@@ -84,12 +69,12 @@ def _pick(fieldnames, candidates) -> Optional[str]:
 
 def concreteness(word: str) -> Optional[float]:
     """Concreteness rating (≈1 abstract .. 5 concrete), or None if unknown."""
-    return _concreteness_table().get(word.strip().lower())
+    return _table("concreteness.csv", ("Conc.M", "concreteness", "Conc_M")).get(word.strip().lower())
 
 
 def frequency(word: str) -> Optional[float]:
     """Lg10 word frequency (higher = more common), or None if unknown."""
-    return _frequency_table().get(word.strip().lower())
+    return _table("subtlex.csv", ("Lg10WF", "Lg10Wf", "frequency")).get(word.strip().lower())
 
 
 def specificity_gain(orig: str, cand: str) -> float:

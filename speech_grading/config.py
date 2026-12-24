@@ -83,7 +83,11 @@ class Config(BaseModel):
     # Agent-handoff word choice: path to a WordChoiceFindingList JSON an agent
     # (Claude in the loop) filled in. Takes precedence over the API path; no key.
     wordchoice_json: Optional[str] = None
-    weights: dict[str, float] = Field(default_factory=lambda: dict(DEFAULT_WEIGHTS))
+    # Filled-in content request (speech_grading.content). With --group: a folder of <speaker>.json.
+    content_json: Optional[str] = None
+    occasion: Optional[str] = None       # told to the content judge, e.g. "wedding toast"
+    audience: Optional[str] = None       # told to the content judge, e.g. "new hires"
+    weights: dict[str, float] = Field(default_factory=lambda: dict(DEFAULT_WEIGHTS))  # legacy overall_score only
     thresholds: dict[str, Any] = Field(default_factory=lambda: json.loads(json.dumps(DEFAULT_THRESHOLDS)))
     enable_acoustic: bool = False        # prosody track (needs audio + parselmouth/librosa)
     enable_video: bool = True            # visual tier runs automatically for video input if deps+models exist

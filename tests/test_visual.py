@@ -31,6 +31,23 @@ def test_missing_models_raise(tmp_path):
         v.extract_frames(tmp_path / "x.mp4", models=tmp_path)
 
 
+def test_sound_only_mp4_is_reported_not_waited_on(tmp_path, monkeypatch):
+    cv2 = pytest.importorskip("cv2")
+    pytest.importorskip("mediapipe")
+    for m in v.MODELS:
+        (tmp_path / m).touch()
+
+    class SoundOnly:
+        def __init__(self, _): pass
+        def isOpened(self): return True
+        def get(self, _): return 0.0
+        def release(self): pass
+        def grab(self): raise AssertionError("would hang")
+    monkeypatch.setattr(cv2, "VideoCapture", SoundOnly)
+    with pytest.raises(v.VisualUnavailable, match="only sound"):
+        v.extract_frames("x.mp4", models=tmp_path)
+
+
 def test_pitch_deg_sign_convention():
     import math
     import numpy as np
@@ -102,7 +119,7 @@ def test_av_offset_shifts_sentence_ends(monkeypatch, sample_transcript):
 
     def fake(frames, ends, *a, **k):
         seen["ends"] = ends
-        return {"findings": []}
+        return {"findings": [], "quality": {"face_visible_pct": 0.0}}
     monkeypatch.setattr(v, "extract_frames", lambda p: [])
     monkeypatch.setattr(visual_events, "summarize", fake)
     rep = pipeline.run_on_transcript(sample_transcript, cfg)
@@ -110,6 +127,8 @@ def test_av_offset_shifts_sentence_ends(monkeypatch, sample_transcript):
     t = sample_transcript
     assert seen["ends"] == [t.words[e].end + 1.5 for _, e in t.sentences if 0 <= e < len(t.words)]
     assert seen["ends"]
+    # no face, no gaze reading: the report still lists gaze as not measured
+    assert "gaze: no face could be read in the video" in rep.physical.unavailable
 
 
 def test_hand_entirely_inside_face_is_rejected():

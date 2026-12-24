@@ -53,6 +53,23 @@ thresholds. Their relevant definitions and missing-data behavior are covered bel
 UI fonts, colors, licenses, model downloads and process limits do not define speech
 quality; limits that censor findings or data are explicitly included.
 
+### Content and physical delivery scores
+
+Source: [content.py](../speech_grading/content.py), [delivery.py](../speech_grading/delivery.py). These are the two
+scores the reports show. The composite described in the next section stays in the JSON for older scripts only.
+
+| Constant or rule | Current value | Evidence | Verdict | Recommended value/action |
+|---|---|---|---|---|
+| Separate scores, no combined score | content from words only; physical from timing and sound only | Crossed edits: delivery edits leave the content packet byte-identical, matched text swaps leave the physical score unchanged | supported | Keep apart; no weighting of one against the other has been tested |
+| Content criteria | six, 0 to 100 anchors, equal weights | One blind model judge against 15 raters on 72 debate openings: Spearman .69 for "good opening speech"; .50 when ranked only within each source of speech | partly | Keep equal weights; untested on talks, interviews and meetings |
+| Physical weights | pace .25; hesitation .45; vocal variety .30 | A: rate, pauses and pitch variation relate to listener ratings; these shares do not come from that literature. The total reached Spearman .62 with raters on 26 conference talks and .60 with experts on 125 non-native readers, but words per minute alone reached .65 and .68, and the old composite reached .65 on the readers | no evidence | Keep heuristic; a missing criterion is left out and the rest renormalized |
+| Pace band | full points 3.5 to 5.5 syllables per second of talking; falls by e at 1.5 outside | A: moderate articulation rates are preferred, with no agreed cutoffs | partly | Keep heuristic; elapsed words per minute is shown, not scored |
+| Hesitation curve | 100/(1 + rate/6), rate per 100 fluent words, one charge per word boundary, +.25 per extra signal there | M: location of the pause matters; the 6 is a guess | partly | Keep; pauses at punctuation are free |
+| Pause source | the longer of the word gap and the quiet spans heard there | Inserted 1.5 s silences: transcription hides them, the audio does not. All 24 were found, but 10 cost nothing, usually because the new transcript shifted a word across the pause and left it at punctuation already there. Trusting audio alone let an added pause cancel others | supported | Keep |
+| Unwritten sound | .15 to .75 s of sound between two quiet spans of .7 s or less, with no word that fits inside | Found inserted pause-um-pause events that transcription dropped | partly | Counted as one stall, not as an um |
+| Bare um | only as transcribed | Whisper dropped most inserted ums that had no silence around them: the um count rose on 4 of 24 clips | contradicted | The um count is a minimum; use a verbatim transcript when it matters |
+| Vocal variety | pitch SD 4 semitones and loudness SD 7 dB earn full points; pitch is .7 of it | A: wider pitch variation is associated with livelier ratings; the ceilings are guesses. Flattened pitch lowered the total on 5 of 5 clips; compressed loudness did so on 3 of 5 | partly | Keep heuristic |
+
 ### Composite score and labels
 
 Source: [config.py](../speech_grading/config.py), [scorer.py](../speech_grading/scorer.py).
@@ -278,7 +295,6 @@ the reasons not to equate a discourse token, hedge or acknowledgment with a faul
 |---|---|
 | `speech_grading/lexicons.py:FILLED_PAUSES` | `["ah", "ahh", "er", "erm", "err", "hm", "hmm", "huh", "mhm", "mm", "mmm", "uh", "uh-huh", "uhh", "uhm", "um", "umm"]` |
 | `speech_grading/lexicons.py:CONTEXT_FILLERS` | `["anyway", "anyways", "like", "ok", "okay", "right", "see", "so", "well"]` |
-| `speech_grading/lexicons.py:is_context_filler.content_prev` | `["feel", "feels", "felt", "look", "looks", "looked", "sound", "sounds", "sounded", "seem", "seems", "seemed", "be", "is", "are", "was", "were", "act", "acts", "acted", "treat", "treats", "'s", "more", "just", "would", "want", "wants", "wanted", "love", "loves", "loved", "like", "likes", "liked", "enjoy", "enjoys", "dislike"]` |
 | `speech_grading/lexicons.py:is_context_filler.object_next` | `["a", "an", "the", "this", "that", "these", "those", "my", "your", "his", "her", "our", "their", "him", "them", "it", "us", "you", "me"]` |
 | `speech_grading/lexicons.py:DISCOURSE_FILLERS` | `["actually", "basically", "honestly", "literally"]` |
 | `speech_grading/lexicons.py:HEDGES` | `["allegedly", "apparently", "arguably", "could", "essentially", "fairly", "kinda", "may", "maybe", "might", "perhaps", "possibly", "presumably", "probably", "quite", "rather", "seemingly", "seems", "somewhat", "sorta", "supposedly"]` |
@@ -295,9 +311,7 @@ the reasons not to equate a discourse token, hedge or acknowledgment with a faul
 | `speech_grading/norms.py:_BUILTIN_CONCRETENESS` | `{"thing": 1.4, "things": 1.4, "stuff": 1.6, "something": 1.3, "aspect": 1.6, "factor": 1.7, "issue": 1.8, "area": 2.4, "way": 1.8, "part": 2.3, "nice": 1.6, "good": 1.7, "bad": 1.8, "great": 1.9, "important": 1.6, "data": 2.6, "result": 2.2, "report": 3.6, "document": 4.0, "chart": 4.4, "dashboard": 4.2, "model": 3.2, "budget": 3.3, "deadline": 3.0, "dog": 5.0, "table": 4.9, "car": 4.9, "house": 4.9, "money": 4.4}` |
 | `speech_grading/norms.py:_BUILTIN_FREQ` | `{"thing": 4.6, "things": 4.5, "stuff": 4.0, "good": 5.1, "nice": 4.3, "data": 3.4, "report": 3.3, "document": 2.9, "model": 3.1, "budget": 2.9, "use": 4.6, "many": 4.5, "because": 4.9, "now": 5.2, "several": 3.3}` |
 
-`FILLERS` is the union of FILLED_PAUSES, CONTEXT_FILLERS and DISCOURSE_FILLERS.
 `WEAK` is the union of HEDGES, WEASEL, INTENSIFIERS and _WEAK_EXTRA.
-`MAX_PHRASE_LEN` is 5 tokens, derived from PHRASE_TAGS.
 The signpost PHRASES list has 8 entries; SINGLE has 10. These lists detect lexical matches, not discourse function.
 
 ## What changed and what remains

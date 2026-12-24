@@ -3,7 +3,8 @@
 Examples:
   orator sample.json --html report.html --json report.json
   orator talk.wav --backend faster-whisper --acoustic --html report.html
-  orator talk.wav --llm --effort high --html report.html
+  orator talk.wav --content-request --occasion "wedding toast"     (then have an agent or person fill it in)
+  orator talk.wav --content-json reply.json --html report.html
   orator talk.wav --backend crisper-whisper --allow-noncommercial
   orator meeting.json --group --out-dir out/meeting
   orator "Zoom/Audio Record" --group --acoustic --asr-model small.en --out-dir out/zoom
@@ -12,12 +13,17 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import datetime
+import json
+import os
 import sys
 from typing import Optional
 
 from .config import Config, load_config
-from .pipeline import run_on_transcript
-from .report import render_html, render_json
+from .content import build_content_request
+from .group import grade_group
+from .pipeline import load_input, run_pipeline
+from .report import render_group_html, render_group_json, render_html, render_json
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -41,6 +47,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--emit-request", nargs="?", const=True, default=None,
                    help="also write the agent word-choice request packet "
                         "(default <input>.llm-request.json)")
+    p.add_argument("--content-request", nargs="?", const=True, default=None, metavar="PATH",
+                   help="write the content judging packet for an agent or person to fill in "
+                        "(default <input>.content-request.json; --group writes one per speaker in --out-dir)")
+    p.add_argument("--content-json", default=None, metavar="PATH",
+                   help="score content from this filled-in reply (--group: a folder of <speaker>.json)")
+    p.add_argument("--occasion", default=None, help="content judging: what the speech was for")
+    p.add_argument("--audience", default=None, help="content judging: who it was for")
     p.add_argument("--acoustic", action="store_true", help="enable the prosody track")
     p.add_argument("--html", default=None, help="write an HTML report to this path")
     p.add_argument("--json", dest="json_out", default=None,
@@ -91,6 +104,12 @@ def _config_from_args(args) -> Config:
         cfg.enable_acoustic = True
     if args.wordchoice_json:
         cfg.wordchoice_json = args.wordchoice_json
+    if args.content_json:
+        cfg.content_json = args.content_json
+    if args.occasion:
+        cfg.occasion = args.occasion
+    if args.audience:
+        cfg.audience = args.audience
     if args.mode:
         cfg.mode = args.mode
     if args.visual_rows:
@@ -115,22 +134,30 @@ def _config_from_args(args) -> Config:
 _LOG_HEADER = (
     "# orator grading ledger\n\n"
     "Every transcript graded across the workspace, newest rows appended at the bottom.\n\n"
-    "| date | source | overall | weakest dimensions | word-choice mode |\n"
-    "|------|--------|---------|--------------------|------------------|\n"
+    "| date | source | scores | lowest criteria | content judge |\n"
+    "|------|--------|--------|-----------------|---------------|\n"
 )
+
+
+def _shown(axis) -> str:
+    return "not scored" if axis.score is None else f"{axis.score:.0f}"
+
+
+def _write_content_request(path: str, t, cfg: Config) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(build_content_request(t, cfg.occasion, cfg.audience), fh, indent=2, ensure_ascii=False)
+    print(f"wrote content request: {path}")
 
 
 def _append_log(log_path: str, source: str, report) -> None:
     """Append a one-line summary row to a markdown ledger (creating it if absent)."""
-    import datetime
-    import os
-
-    weak = sorted(report.dimensions, key=lambda d: d.points)[:2]
-    weak_str = ", ".join(f"{d.dimension} {round(d.points)}" for d in weak) or "n/a"
+    scored = [c for a in (report.content, report.physical) for c in a.criteria if c.score is not None]
+    low = ", ".join(f"{c.name} {c.score:.0f}" for c in sorted(scored, key=lambda c: c.score)[:2]) or "n/a"
+    judge = report.content.basis.split(":")[0].split(".")[0].replace("|", "/")
     date = datetime.date.today().isoformat()
     row = (
-        f"| {date} | {os.path.basename(source)} | {report.overall_score}/100 "
-        f"| {weak_str} | {report.metadata.get('word_choice_mode', '?')} |\n"
+        f"| {date} | {os.path.basename(source)} | content {_shown(report.content)}, "
+        f"physical {_shown(report.physical)} | {low} | {judge} |\n"
     )
     new = not os.path.exists(log_path)
     parent = os.path.dirname(log_path)
@@ -144,11 +171,6 @@ def _append_log(log_path: str, source: str, report) -> None:
 
 def _run_group(args, cfg: Config, t) -> int:
     """--group: one report per speaker plus group.html/.json. No visual tier (one-face tracker)."""
-    import os
-
-    from .group import grade_group
-    from .report import render_group_html, render_group_json
-
     try:
         res = grade_group(t, cfg)
     except ValueError as e:
@@ -166,16 +188,20 @@ def _run_group(args, cfg: Config, t) -> int:
         render_json(rep, base + ".json")
         if args.log:
             _append_log(args.log, f"{source}#{label}", rep)
+    if args.content_request is not None:
+        for label in res["reports"]:
+            _write_content_request(os.path.join(out, res["files"][label] + ".content-request.json"),
+                                   t.filter_by_speaker(label), cfg)
     render_group_html(res, os.path.join(out, "group.html"))
     render_group_json(res, os.path.join(out, "group.json"))
 
     per = res["per_speaker"]
-    board = sorted(res["reports"].items(), key=lambda kv: -kv[1].overall_score)
-    line = " | ".join(f"{i}. {s} {r.overall_score} ({per[s]['words']} words, {per[s]['share']:.0%})"
-                      for i, (s, r) in enumerate(board, 1))
+    board = sorted(res["reports"].items(), key=lambda kv: -per[kv[0]]["share"])
+    line = " | ".join(f"{s} content {_shown(r.content)}, physical {_shown(r.physical)} "
+                      f"({per[s]['words']} words, {per[s]['share']:.0%})" for s, r in board) or "nobody had enough words to grade"
     if res["not_graded"]:
         line += " | not graded: " + ", ".join(f"{s} ({n} words)" for s, n in res["not_graded"].items())
-    print("leaderboard:", line or "nobody graded")
+    print("leaderboard:", line)
     print(f"wrote {os.path.join(out, 'group.html')}")
     return 0
 
@@ -188,8 +214,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.group and args.speaker:
         print("orator: error: --group grades every speaker; drop --speaker", file=sys.stderr)
         return 2
-    import os
-
     if os.path.isdir(args.input) and not (args.group or args.speaker):
         print("orator: error: a folder of per-speaker tracks needs --group (or --speaker <label>); "
               "without it every voice is graded as one speaker", file=sys.stderr)
@@ -206,12 +230,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 2
     cfg = _config_from_args(args)
 
-    from .pipeline import load_input
-
     try:
         t = load_input(args.input, cfg)
-        if cfg.speaker:  # filter once so word-choice handoff, scoring and visual share one index space
-            t = t.filter_by_speaker(cfg.speaker)
     except (RuntimeError, ValueError, FileNotFoundError) as e:
         print(f"orator: error: {e}", file=sys.stderr)
         return 2
@@ -225,8 +245,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         return _run_group(args, cfg, t)
 
     if args.emit_request is not None:
-        import json as _json
-
         from .wordchoice.llm import build_handoff_request
 
         req_path = (
@@ -234,14 +252,20 @@ def main(argv: Optional[list[str]] = None) -> int:
             else args.input + ".llm-request.json"
         )
         with open(req_path, "w", encoding="utf-8") as fh:
-            _json.dump(build_handoff_request(t, cfg), fh, indent=2)
+            json.dump(build_handoff_request(t, cfg), fh, indent=2)
         print(f"wrote word-choice request packet: {req_path}")
         print("  (an agent fills {\"findings\": [...]} -> save as a response JSON, "
               "then re-run with --wordchoice-json <response>)")
 
-    from .pipeline import add_visual
+    if args.content_request is not None:
+        _write_content_request(args.content_request if isinstance(args.content_request, str)
+                               else args.input + ".content-request.json", t, cfg)
 
-    report = add_visual(run_on_transcript(t, cfg), t, args.input, cfg)
+    try:
+        report = run_pipeline(args.input, cfg, t)
+    except (ValueError, OSError) as e:  # a reply that is missing or does not match this transcript
+        print(f"orator: error: {e}", file=sys.stderr)
+        return 2
     vis = report.metrics.get("visual")
     if vis:
         print("visual:", vis["skipped"] if "mode" not in vis else f"{vis['mode']} mode, rates/min {vis['rates_per_min'] or vis.get('rates_note')}, "
@@ -256,8 +280,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         _append_log(args.log, args.input, report)
 
     print(report.summary)
-    for d in report.dimensions:
-        print(f"  {d.dimension:<12} {round(d.points):>3}/100  ({d.band})")
+    for title, axis in (("Content", report.content), ("Physical delivery", report.physical)):
+        print(title)
+        for c in axis.criteria:
+            print(f"  {c.name.replace('_', ' '):<25} {'  -' if c.score is None else f'{c.score:>3.0f}'}  {c.feedback}")
+        if axis.score is None and axis.axis == "content":
+            print("  not judged: " + axis.basis)
+        elif axis.unavailable:
+            print(f"  not measured: {'; '.join(axis.unavailable).replace('_', ' ')}")
+    if report.content.score is None and args.content_request is None:
+        print("\n(tip: --content-request writes a packet that an agent or person fills in to score content)")
     if not args.html and not args.json_out:
         print("\n(tip: pass --html report.html for the highlighted transcript)")
     return 0
