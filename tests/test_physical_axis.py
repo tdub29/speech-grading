@@ -53,7 +53,7 @@ def _insert(t: Transcript, i: int, tokens: list[tuple[str, float]], before: floa
                        for k, (a, b) in t.acoustic_gaps.items()})
     if t.silences:  # the audio hears the added quiet too
         cut = words[i - 1].end if i else words[0].start
-        spans = [(a, b) if absorb or b <= cut else (grow(a), grow(b)) if a >= cut else (a, grow(b)) for a, b in t.silences]
+        spans = [(a, b) if absorb or b <= cut else (grow(a), grow(b)) if a > cut else (a, grow(b)) for a, b in t.silences]
         if absorb:
             spans = [p for a, b in spans for p in ([(a, new[0].start), (new[-1].end, b)]
                                                    if a <= new[0].start and b >= new[-1].end else [(a, b)])]
@@ -307,6 +307,17 @@ def test_a_pause_added_between_two_stalls_does_not_join_them():
     two = t.model_copy(update={"silences": [(2.0, 2.8), (4.2, 5.0)]})
     three = t.model_copy(update={"silences": [(2.0, 2.8), (3.2, 3.8), (4.2, 5.0)]})
     assert compute_physical(three, CFG).score <= compute_physical(two, CFG).score < compute_physical(t, CFG).score
+
+
+def test_a_longer_stall_stays_on_its_side_of_a_stretched_word():
+    # "today. The [stall] first": the recognizer held "The" over the stall
+    t = _timed(gaps={14: 0.76})
+    w = t.words
+    t.silences = [(w[13].end, w[14].start)]
+    longer = _insert(t, 14, [], before=0.9)
+    longer.words[13].end = longer.words[14].start - 0.01
+    assert w[12].text == "today." and longer.silences[0][1] - longer.silences[0][0] > 1.6
+    assert compute_physical(longer, CFG).score <= compute_physical(t, CFG).score < 100
 
 
 def test_long_spellings_of_um_count():

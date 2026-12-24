@@ -55,11 +55,12 @@ _UNWRITTEN_SEC = (0.15, 0.75)
 _CLAUSE_END = (".", "?", "!", ",", ";", ":")
 
 
-def _boundary_for(t: Transcript, a: float, b: float, first: int = 0) -> int | None:
+def _boundary_for(t: Transcript, a: float, b: float, first: int = 0, to_clause: bool = True) -> int | None:
     """Boundary index (silence before word i) for a silence (a, b): the gap holding its centre, else
     an edge of the word whose ASR span swallowed it. A silence covering most of that word goes to the
     word's punctuated edge when it has one (a held "You" opening a sentence pauses at the sentence
-    edge); otherwise the nearer edge. The search starts at word ``first``."""
+    edge); otherwise the nearer edge. The search starts at word ``first``. ``to_clause=False`` always takes
+    the nearer edge: a stall that grows must not turn into a free clause pause."""
     words = t.words
     c = (a + b) / 2
     for k in range(first, len(words)):
@@ -69,7 +70,7 @@ def _boundary_for(t: Transcript, a: float, b: float, first: int = 0) -> int | No
         if c <= w.end:
             span = w.end - w.start
             covered = (min(b, w.end) - max(a, w.start)) / span if span > 0 else 1.0
-            if covered >= 0.5:
+            if to_clause and covered >= 0.5:
                 if k > 0 and words[k - 1].text.rstrip().endswith(_CLAUSE_END):
                     return k
                 if w.text.rstrip().endswith(_CLAUSE_END):
@@ -98,7 +99,7 @@ def pauses_by_boundary(t: Transcript, pause_long: float = 0.7) -> dict[int, list
         spans.append((a, b))
     out: dict[int, list[tuple[float, float]]] = {}
     for a, b in spans:
-        i = _boundary_for(t, a, b, max(0, bisect.bisect_left(ends, (a + b) / 2) - 5))
+        i = _boundary_for(t, a, b, max(0, bisect.bisect_left(ends, (a + b) / 2) - 5), to_clause=False)
         if i is not None and i not in t.turn_starts:
             out.setdefault(i, []).append((a, b))
     return out
