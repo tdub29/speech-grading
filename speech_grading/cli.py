@@ -198,10 +198,10 @@ def _run_group(args, cfg: Config, t) -> int:
     per = res["per_speaker"]
     board = sorted(res["reports"].items(), key=lambda kv: -per[kv[0]]["share"])
     line = " | ".join(f"{s} content {_shown(r.content)}, physical {_shown(r.physical)} "
-                      f"({per[s]['words']} words, {per[s]['share']:.0%})" for s, r in board)
+                      f"({per[s]['words']} words, {per[s]['share']:.0%})" for s, r in board) or "nobody had enough words to grade"
     if res["not_graded"]:
         line += " | not graded: " + ", ".join(f"{s} ({n} words)" for s, n in res["not_graded"].items())
-    print("leaderboard:", line or "nobody graded")
+    print("leaderboard:", line)
     print(f"wrote {os.path.join(out, 'group.html')}")
     return 0
 
