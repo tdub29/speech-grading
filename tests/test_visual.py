@@ -31,6 +31,23 @@ def test_missing_models_raise(tmp_path):
         v.extract_frames(tmp_path / "x.mp4", models=tmp_path)
 
 
+def test_sound_only_mp4_is_reported_not_waited_on(tmp_path, monkeypatch):
+    cv2 = pytest.importorskip("cv2")
+    pytest.importorskip("mediapipe")
+    for m in v.MODELS:
+        (tmp_path / m).touch()
+
+    class SoundOnly:
+        def __init__(self, _): pass
+        def isOpened(self): return True
+        def get(self, _): return 0.0
+        def release(self): pass
+        def grab(self): raise AssertionError("would hang")
+    monkeypatch.setattr(cv2, "VideoCapture", SoundOnly)
+    with pytest.raises(v.VisualUnavailable, match="only sound"):
+        v.extract_frames("x.mp4", models=tmp_path)
+
+
 def test_pitch_deg_sign_convention():
     import math
     import numpy as np
