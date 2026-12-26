@@ -374,7 +374,7 @@ def test_transcription_hears_the_same_sound_whatever_the_volume_or_added_silence
 
 def test_a_stall_costs_more_as_it_grows_and_little_at_the_limit():
     def score(sec):
-        t = _speech()
+        t = _timed()
         i = next(k for k in range(2, len(t.words)) if t.words[k - 1].text[-1].isalnum())
         return compute_physical(_insert(t, i, [], before=sec), Config()).score
 
