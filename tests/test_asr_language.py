@@ -2,6 +2,8 @@
 import sys
 import types
 
+import numpy as np
+
 
 def test_backend_pins_english_and_defaults_to_medium(monkeypatch):
     built, calls = [], []

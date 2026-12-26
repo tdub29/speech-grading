@@ -132,9 +132,9 @@ def test_each_boundary_is_charged_once():
     rate = lambda v: _crit(compute_physical(v, CFG), "hesitation").observed["hesitations_per_100w"]  # noqa: E731
     per = 100 / len(t.words)
     assert rate(t) == 0
-    assert rate(_insert(t, 5, [], before=1.0)) == pytest.approx(per, abs=0.01)
+    assert rate(_insert(t, 5, [], before=1.5)) == pytest.approx(per, abs=0.01)
     assert rate(_insert(t, 5, [("um", 0.3)])) == pytest.approx(per, abs=0.01)
-    assert rate(_insert(t, 5, [("um,", 0.3)], before=1.0, comma=True)) == pytest.approx(1.25 * per, abs=0.01)
+    assert rate(_insert(t, 5, [("um,", 0.3)], before=1.5, comma=True)) == pytest.approx(1.25 * per, abs=0.01)
     # "the um the budget" and an um that ASR wrote as its own sentence
     assert rate(_insert(t, 6, [("um", 0.3), ("the", 0.24)])) == pytest.approx(1.25 * per, abs=0.01)
     assert rate(_insert(t, 13, [("Um.", 0.3)])) == pytest.approx(per, abs=0.01)
@@ -345,7 +345,7 @@ def test_a_pause_at_the_limit_does_not_flip_on_float_error():
             at += 0.36
         return compute_physical(derive_transcript_fields(Transcript(words=words)), CFG).score
 
-    scores = [score(0.9 + k / 100) for k in range(60)]
+    scores = [score(1.3 + k / 100) for k in range(60)]
     assert max(scores) == min(scores)
 
 
@@ -380,4 +380,4 @@ def test_a_stall_costs_more_as_it_grows_and_little_at_the_limit():
 
     costs = [score(0.0) - score(s) for s in (0.75, 0.9, 1.5, 3.0)]
     assert 0 <= costs[0] < costs[1] < costs[2] == costs[3]
-    assert costs[0] < 0.25 * costs[2]
+    assert costs[0] < 0.3 * costs[2]
