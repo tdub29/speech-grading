@@ -347,3 +347,37 @@ def test_a_pause_at_the_limit_does_not_flip_on_float_error():
 
     scores = [score(0.9 + k / 100) for k in range(60)]
     assert max(scores) == min(scores)
+
+
+def test_transcription_hears_the_same_sound_whatever_the_volume_or_added_silence():
+    pytest.importorskip("librosa")
+    np = pytest.importorskip("numpy")
+    from speech_grading.analysis.silence import tighten, untighten
+
+    sr, rng = 16000, np.random.default_rng(1)
+    hush = rng.normal(0, 1e-5, sr)
+    a, b = rng.normal(0, 0.1, 2 * sr), rng.normal(0, 0.1, 2 * sr)
+    short, long = np.concatenate([a, hush, b]), np.concatenate([a, hush, hush, hush, b])
+    one, cut1 = tighten(short, sr)
+    three, cut3 = tighten(long * 0.5, sr)
+    assert abs(len(one) - len(three)) <= 0.03 * sr and abs(np.abs(one).max() - np.abs(three).max()) < 1e-9
+    assert abs(cut3[0][1] - cut1[0][1] - 2.0) < 0.03
+    at = cut3[0][0]
+    assert untighten(0.5, 1.0, cut3) == (0.5, 1.0)
+    start, end = untighten(at + 0.2, at + 0.6, cut3)
+    assert abs(start - 5.05) < 0.1 and abs(end - start - 0.4) < 1e-6
+    # a word laid across the cut keeps to the side holding more of it
+    assert untighten(at - 0.3, at + 0.1, cut3) == (at - 0.3, at)
+    assert untighten(at - 0.1, at + 0.3, cut3)[0] >= at + 2.0
+    assert tighten(np.zeros(sr), sr)[1] == []
+
+
+def test_a_stall_costs_more_as_it_grows_and_little_at_the_limit():
+    def score(sec):
+        t = _speech()
+        i = next(k for k in range(2, len(t.words)) if t.words[k - 1].text[-1].isalnum())
+        return compute_physical(_insert(t, i, [], before=sec), Config()).score
+
+    costs = [score(0.0) - score(s) for s in (0.75, 0.9, 1.5, 3.0)]
+    assert 0 <= costs[0] < costs[1] < costs[2] == costs[3]
+    assert costs[0] < 0.25 * costs[2]

@@ -11,6 +11,7 @@ into other languages on long recordings.
 
 from __future__ import annotations
 
+from ..analysis.silence import tighten, untighten
 from ..schema import Transcript
 from .base import ASRBackend, make_word, normalize_confidence
 
@@ -33,12 +34,13 @@ class FasterWhisperBackend(ASRBackend):
         self._model = None  # loaded once, reused across files (multitrack transcribes N)
 
     def transcribe(self, audio_path: str) -> Transcript:
-        from faster_whisper import WhisperModel  # lazy: heavy optional dep
+        from faster_whisper import WhisperModel, decode_audio  # lazy: heavy optional dep
 
         if self._model is None:
             self._model = WhisperModel(self.model_size, device=self.device, compute_type=self.compute_type)
+        audio, cuts = tighten(decode_audio(audio_path, sampling_rate=16000), 16000)
         segments, _info = self._model.transcribe(
-            audio_path,
+            audio,
             word_timestamps=True,
             condition_on_previous_text=False,
             initial_prompt=_VERBATIM_PROMPT,
@@ -50,7 +52,7 @@ class FasterWhisperBackend(ASRBackend):
         probs = []
         for seg in segments:
             for w in seg.words or []:
-                raw_words.append((w.word, float(w.start), float(w.end)))
+                raw_words.append((w.word, *untighten(float(w.start), float(w.end), cuts)))
                 probs.append(float(w.probability))
 
         confidences = normalize_confidence(probs, self.engine_id)

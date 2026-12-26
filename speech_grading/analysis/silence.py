@@ -25,9 +25,15 @@ def find_silences(audio_path: str, min_sec: float, steady: bool = False) -> list
     ``steady`` sets the speech level from speech frames only, on a 10 ms grid, so adding a pause in
     one place cannot change what counts as quiet elsewhere. The default keeps the older scores."""
     import librosa  # type: ignore
-    import numpy as np  # type: ignore
 
     y, sr = librosa.load(audio_path, sr=None, mono=True)
+    return _quiet_spans(y, sr, min_sec, steady)
+
+
+def _quiet_spans(y, sr: int, min_sec: float, steady: bool) -> list[tuple[float, float]]:
+    import librosa  # type: ignore
+    import numpy as np  # type: ignore
+
     hop = round(sr / 100) if steady else _HOP
     rms = librosa.feature.rms(y=y, hop_length=hop)[0]
     if rms.size == 0 or float(rms.max()) <= 0:
@@ -48,6 +54,43 @@ def find_silences(audio_path: str, min_sec: float, steady: bool = False) -> list
     if run is not None:
         spans.append((float(times[run]), float(times[-1])))
     return [(a, b) for a, b in spans if b - a >= min_sec]
+
+
+# Speech recognition times and punctuates words differently when a silence is added, so it hears every
+# silence of at least the first length cut down to the second.
+_TIGHTEN_SEC, _KEPT_SEC = 0.5, 0.3
+_PEAK = 0.9
+
+
+def tighten(y, sr: int):
+    """(audio with long silences cut to ``_KEPT_SEC`` and its peak set to ``_PEAK``, cuts). Each cut is
+    (second in the returned audio, seconds removed there); see :func:`untighten`."""
+    import numpy as np  # type: ignore
+
+    peak = float(np.abs(y).max()) if len(y) else 0.0
+    if peak <= 0:
+        return y, []
+    keep, cuts, at, removed = [], [], 0, 0.0
+    for a, b in _quiet_spans(y, sr, _TIGHTEN_SEC, steady=True):
+        lo, hi = round((a + _KEPT_SEC / 2) * sr), round((b - _KEPT_SEC / 2) * sr)
+        keep.append(y[at:lo])
+        cuts.append((lo / sr - removed, (hi - lo) / sr))
+        removed += (hi - lo) / sr
+        at = hi
+    return np.concatenate([*keep, y[at:]]) * (_PEAK / peak), cuts
+
+
+def untighten(start: float, end: float, cuts: list[tuple[float, float]]) -> tuple[float, float]:
+    """A word's times in the original audio. A word across a cut stays on the side holding more of it."""
+    before = after = 0.0
+    for at, sec in cuts:
+        if at <= start:
+            before, after = before + sec, after + sec
+        elif at < end:
+            if at - start >= end - at:
+                return start + before, at + before
+            before, after, start = before + sec, after + sec, at
+    return start + before, end + after
 
 
 def longer(sec: float, limit: float) -> bool:

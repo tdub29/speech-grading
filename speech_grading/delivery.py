@@ -28,6 +28,7 @@ SCORING = {
     "pace_falloff_sps": 1.5,       # this far outside the range scores 100/e
     "hesitation_half_rate": 6.0,   # charges per 100 fluent words that score 50
     "extra_signal": 0.25,          # each signal after the first at one boundary
+    "stall_ramp_sec": 0.5,         # a stall's charge grows from 0 to 1 over this long past the limit
     "pitch_full_st": 4.0,          # pitch SD that earns full pitch points
     "loudness_full_db": 7.0,       # loudness SD that earns full loudness points
     "pitch_share": 0.7,            # pitch part of vocal variety; loudness is the rest
@@ -232,7 +233,10 @@ def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
                                      original=f"(pause {b.shown:.2f}s)", score=0.0,
                                      rationale="Pause at a sentence or clause boundary. Not scored."))
             continue
-        cost = 1.0 + SCORING["extra_signal"] * (n - 1)
+        # Grows with length: 0.1 s of timing error at the limit must not cost a whole hesitation.
+        share = min(1.0, (b.pause - pause_long) / SCORING["stall_ramp_sec"]) if stall else 0.0
+        words_n = n - stall
+        cost = 1.0 + SCORING["extra_signal"] * (words_n - 1 + share) if words_n else share
         charge += cost
         if stall:
             stalls.append(b)
