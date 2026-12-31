@@ -93,6 +93,24 @@ def untighten(start: float, end: float, cuts: list[tuple[float, float]]) -> tupl
     return start + before, end + after
 
 
+# Whisper hears 30 s at a time. A piece ends at the quietest 0.2 s between these two lengths.
+_PIECE_SEC = (18, 28)
+
+
+def pieces(y, sr: int) -> list[tuple[int, int]]:
+    """(start, end) samples of consecutive pieces that cover ``y``, none longer than 28 s."""
+    import numpy as np  # type: ignore
+
+    (lo, hi), half = (sec * sr for sec in _PIECE_SEC), sr // 10
+    out, at = [], 0
+    while len(y) - at > hi:
+        energy = np.concatenate([[0.0], np.cumsum(y[at + lo : at + hi].astype(np.float64) ** 2)])
+        end = at + lo + half + int(np.argmin(energy[2 * half :] - energy[: -2 * half]))
+        out.append((at, end))
+        at = end
+    return [*out, (at, len(y))]
+
+
 def longer(sec: float, limit: float) -> bool:
     """``sec`` is over ``limit``, ignoring float error: a 0.70 s gap can compute as 0.7000000000000028."""
     return sec > limit + 1e-6

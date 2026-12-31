@@ -8,6 +8,7 @@ import os
 import sys
 import types
 
+import numpy as np
 import pytest
 
 from speech_grading import cli, pipeline
@@ -32,7 +33,8 @@ def test_faster_whisper_model_built_once_and_vad_passed(monkeypatch):
             calls.append(kw)
             return [], None
 
-    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=StubModel))
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(
+        WhisperModel=StubModel, decode_audio=lambda path, sampling_rate: np.zeros(sampling_rate)))
     from speech_grading.asr.faster_whisper_backend import FasterWhisperBackend
 
     b = FasterWhisperBackend(vad_filter=True)
