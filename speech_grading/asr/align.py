@@ -113,7 +113,7 @@ def settle(words: list[tuple[str, float, float]], spans: list[tuple[float, float
                 end = max(last, hush) if hush - last < _HOLD_SEC else last
             else:
                 end = follow if follow - last < _JOIN_SEC else last
-        if k + 1 < len(words) and starts[k + 1] > start:
+        if k + 1 < len(words):
             end = min(end, starts[k + 1])
         end = max(start, end)
         out.append((text, start, end))
