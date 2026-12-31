@@ -61,7 +61,10 @@ class FasterWhisperBackend(ASRBackend):
             timed = [(w.word, w.start, w.end) for w in heard]
             if timed and self._can_align():
                 piece = audio[at:end]
-                timed = self._aligner(piece, 16000, timed, _quiet_spans(piece, 16000, 0.1, steady=True))
+                try:
+                    timed = self._aligner(piece, 16000, timed, _quiet_spans(piece, 16000, 0.1, steady=True))
+                except Exception as e:  # onnxruntime errors share no base class; a very short piece raises one
+                    self._keep_whisper_times(e)
             raw_words += [(text, *untighten(a + at / 16000, b + at / 16000, cuts)) for text, a, b in timed]
 
         confidences = normalize_confidence(probs, self.engine_id)
@@ -72,7 +75,11 @@ class FasterWhisperBackend(ASRBackend):
         if self._align and self._aligner is None:
             try:
                 self._aligner = Aligner()
-            except (ImportError, OSError) as e:  # no network on the first run, or no onnxruntime
+            except Exception as e:  # no network on the first run, no onnxruntime, or a damaged download
                 self._align = False
-                warnings.warn(f"Word times stay as Whisper guessed them, so pause and pace scores are rougher: {e}", stacklevel=3)
+                self._keep_whisper_times(e)
         return self._align
+
+    @staticmethod
+    def _keep_whisper_times(why: Exception) -> None:
+        warnings.warn(f"Word times stay as Whisper guessed them, so pause and pace scores are rougher: {why}", stacklevel=3)

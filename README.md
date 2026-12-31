@@ -110,7 +110,7 @@ Orator accepts text transcripts, audio recordings, or video files:
 
 - **Text transcripts (`.txt`, `.md`, `.vtt`, `.srt`):** Runs offline text analysis (fillers, weak words, vocabulary, readability). Physical delivery is not scored without timestamps.
 - **Timed transcripts (`.json`):** Canonical word-timestamp fixtures that enable pace and pause measures offline without model dependencies.
-- **Audio recordings (`.wav`, `.mp3`, any other extension):** Transcribed locally via ASR. Adding `--acoustic` measures pitch dynamics (F0 variation) and energy contour.
+- **Audio recordings (`.wav`, `.mp3`, any other extension):** Transcribed locally via ASR. With the `acoustic` extra installed, Orator also measures pitch dynamics (F0 variation) and energy contour.
 - **Video recordings (`.mp4`, `.mov`, `.mkv`, `.webm`, `.avi`, `.m4v`):** Audio extracted with ffmpeg, transcribed via ASR, and analyzed for visual behavior. Without ffmpeg, ASR reads the video directly where the backend can, and prosody is skipped.
 
 ### Multi-speaker transcripts
@@ -185,7 +185,7 @@ orator talk.mp4 --visual-rows features.jsonl
 | Physical criterion | Weight | How it is measured | Inputs required |
 |---|---|---|---|
 | Pace | .25 | syllables per second of actual talking; full points from 3.5 to 5.5. Pauses do not count as slow talking | timestamps |
-| Hesitation | .45 | ums and uhs, pauses inside a clause and restarts, per 100 words. One charge per spot, plus a quarter for each extra signal there, so an "um" inside a pause costs 1.25, not 2. Pauses at commas and sentence ends are free | timestamps |
+| Hesitation | .45 | ums and uhs, pauses inside a clause and restarts, per 100 words. One charge per spot, plus a quarter for each extra signal there, so an "um" inside a pause costs 1.25, not 2. A stall costs more the longer it lasts, up to a full charge. Pauses at commas and sentence ends are free | timestamps |
 | Vocal variety | .30 | spread of pitch and loudness while voiced, after removing recording level | audio + `acoustic` extra |
 
 | Content criterion | Question |
@@ -218,7 +218,7 @@ What that means in use:
 
 - Two-minute copies of one recording, changed only in volume or by a pause at a sentence end, scored up to 5.2 points apart after transcription. A volume change alone moved one clip by 4.2; it moved the old score by up to 4.8. Two real takes will probably differ by more, so ignore small changes.
 - Use the scores to find what to practise: where you stalled, how fast you talk, how flat you sound, which claim lacks support. Do not use them to rank people.
-- Transcription often drops a bare "um", and can move a stall to a nearby comma or sentence end, where pauses are free. Both counts are minimums.
+- Transcription often drops a bare "um" and sometimes adds one, and can move a stall to a nearby comma or sentence end, where pauses are free. Read both counts as estimates.
 - Not tested: interviews, meetings, and any language but English.
 
 ### How "tripped-up" detection works
@@ -235,7 +235,7 @@ A weak word surfaces as a stumble only when it co-occurs with a hesitation signa
 ## Privacy and network boundaries
 
 - **Core transcript mode (`pip install -e .`):** Runs 100% locally and offline.
-- **ASR mode (`pip install -e ".[asr]"`):** Downloads `faster-whisper` model weights on first run, then transcribes locally.
+- **ASR mode (`pip install -e ".[asr]"`):** Downloads the `faster-whisper` model and a 95 MB word-timing model on first run, then transcribes locally.
 - **LLM mode (`--llm`):** Sends transcript text to the Anthropic API.
 - **Data hygiene:** `tests/fixtures/sample_transcript.json` and `examples/sample_report.html` are synthetic fixtures. Keep personal audio recordings and private transcripts outside the repository.
 

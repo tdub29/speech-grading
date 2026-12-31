@@ -103,8 +103,10 @@ def _config_from_args(args) -> Config:
     if args.effort:
         cfg.llm_effort = args.effort
     # Without the audio measures there is no physical total, so they are on unless declined or not installed.
-    cfg.enable_acoustic = args.acoustic if args.acoustic is not None else all(
-        importlib.util.find_spec(m) for m in ("parselmouth", "librosa"))
+    if args.acoustic is not None:
+        cfg.enable_acoustic = args.acoustic
+    elif cfg.enable_acoustic is None:
+        cfg.enable_acoustic = all(importlib.util.find_spec(m) for m in ("parselmouth", "librosa"))
     if args.wordchoice_json:
         cfg.wordchoice_json = args.wordchoice_json
     if args.content_json:

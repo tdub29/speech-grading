@@ -58,3 +58,21 @@ def test_without_the_aligner_whisper_times_are_kept_and_said_to_be_rougher(monke
         assert not b._can_align()
     assert not b._can_align()  # asked once, not per piece
     assert not FasterWhisperBackend(language=None)._can_align()
+
+
+def test_a_piece_the_aligner_cannot_read_keeps_whisper_times(monkeypatch):
+    class Model:
+        def __init__(self, *a, **k): ...
+
+        def transcribe(self, audio, **k):
+            word = types.SimpleNamespace(word=" hi", start=0.0, end=0.01, probability=0.9)
+            return [types.SimpleNamespace(words=[word])], None
+
+    def refuse(y, sr, words, quiet):
+        raise RuntimeError("input too short")
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(
+        WhisperModel=Model, decode_audio=lambda p, sampling_rate: np.full(300, 0.1, np.float32)))
+    monkeypatch.setattr(backend, "Aligner", lambda: refuse)
+    with pytest.warns(UserWarning, match="rougher"):
+        assert [w.end for w in FasterWhisperBackend().transcribe("x.wav").words] == [0.01]

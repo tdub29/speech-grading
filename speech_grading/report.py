@@ -181,7 +181,7 @@ def _axis_view(axis: AxisScore) -> dict:
     return {
         "title": AXIS_TITLES[axis.axis],
         "score": None if axis.score is None else round(axis.score),
-        "missing": _NO_SCORE[axis.axis],
+        "missing": _NO_SCORE[axis.axis] if any(c.observed for c in axis.criteria) or axis.axis == "content" else "Not measured",
         "criteria": [{"label": _label(c.name),
                       "points": None if c.score is None else round(c.score),
                       "seen": bool(c.observed) and axis.score is not None,
