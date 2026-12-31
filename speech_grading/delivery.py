@@ -30,7 +30,6 @@ SCORING = {
     "extra_signal": 0.25,          # each signal after the first at one boundary
     "stall_ramp_sec": 0.5,         # a stall's charge grows from 0 to 1 over this long past the limit
     "joined_gap_sec": 0.5,         # a shorter gap between two fluent words is speech, not a pause
-    "joined_gap_heard_sec": 1.0,   # the same, when the audio was checked and no silence was heard in the gap
     "pitch_full_st": 4.0,          # pitch SD that earns full pitch points
     "loudness_full_db": 7.0,       # loudness SD that earns full loudness points
     "pitch_share": 0.7,            # pitch part of vocal variety; loudness is the rest
@@ -177,10 +176,6 @@ def _rated_words(t: Transcript, fluent: list[int], cfg: Config) -> list[tuple[in
             out += min(hi, b) - max(lo, a)
         return out
 
-    between = [(words[i].end, words[i + 1].start) for i in fluent if i + 1 in spoken and i + 1 not in t.turn_starts]
-    # A long gap in which the audio hears nothing means noise is hiding pauses, so its silence proves nothing.
-    hears = t.silences and all(silent(a, b) for a, b in between if b - a >= SCORING["joined_gap_heard_sec"])
-    joined = SCORING["joined_gap_heard_sec" if hears else "joined_gap_sec"]
     rows, links = [], []
     for i in fluent:
         w = words[i]
@@ -190,7 +185,7 @@ def _rated_words(t: Transcript, fluent: list[int], cfg: Config) -> list[tuple[in
         link = None
         if i + 1 in spoken and i + 1 not in t.turn_starts:
             gap = max(0.0, words[i + 1].start - w.end)
-            if gap < joined and not silent(w.end, words[i + 1].start):
+            if gap < SCORING["joined_gap_sec"] and not silent(w.end, words[i + 1].start):
                 link = gap
                 links.append(gap)
         rows.append((i, syl, max(0.0, w.duration - silent(w.start, w.end)), link))

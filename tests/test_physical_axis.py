@@ -387,16 +387,3 @@ def test_a_stall_costs_more_as_it_grows_and_little_at_the_limit():
     costs = [score(0.0) - score(s) for s in (0.75, 0.9, 1.5, 3.0)]
     assert 0 <= costs[0] < costs[1] < costs[2] == costs[3]
     assert costs[0] < 0.3 * costs[2]
-
-
-def test_a_gap_with_no_silence_in_it_is_speaking_time():
-    from speech_grading.config import Config
-    from speech_grading.delivery import _rated_words
-
-    t = _timed()
-    fluent = list(range(5))
-    for w in t.words[3:]:  # the word before trails off for 0.8 s and the audio hears no silence there
-        w.start, w.end = w.start + 0.8, w.end + 0.8
-    before = sum(d for *_, d in _rated_words(t, fluent, Config()))
-    t.silences = [(t.words[-1].end, t.words[-1].end + 1)]
-    assert sum(d for *_, d in _rated_words(t, fluent, Config())) == pytest.approx(before + 0.8, abs=0.1)
