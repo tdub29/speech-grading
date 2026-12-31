@@ -12,8 +12,11 @@ into other languages on long recordings.
 
 from __future__ import annotations
 
-from ..analysis.silence import pieces, tighten, untighten
+import warnings
+
+from ..analysis.silence import _quiet_spans, pieces, tighten, untighten
 from ..schema import Transcript
+from .align import Aligner
 from .base import ASRBackend, make_word, normalize_confidence
 
 _VERBATIM_PROMPT = "Umm, uh, like, you know, I mean, so, basically, er, hmm..."
@@ -32,6 +35,8 @@ class FasterWhisperBackend(ASRBackend):
         # long silent stretches of a per-speaker track do not hallucinate words.
         self.vad_filter = vad_filter
         self.language = language  # None restores Whisper's own language detection
+        self._aligner: Aligner | None = None  # loaded with the first words
+        self._align = language == "en"  # the letters it knows are English
         self._model = None  # loaded once, reused across files (multitrack transcribes N)
 
     def transcribe(self, audio_path: str) -> Transcript:
@@ -51,11 +56,23 @@ class FasterWhisperBackend(ASRBackend):
                 vad_filter=self.vad_filter,
                 language=self.language,
             )
-            for seg in segments:
-                for w in seg.words or []:
-                    raw_words.append((w.word, *untighten(w.start + at / 16000, w.end + at / 16000, cuts)))
-                    probs.append(float(w.probability))
+            heard = [w for seg in segments for w in seg.words or []]
+            probs += [float(w.probability) for w in heard]
+            timed = [(w.word, w.start, w.end) for w in heard]
+            if timed and self._can_align():
+                piece = audio[at:end]
+                timed = self._aligner(piece, 16000, timed, _quiet_spans(piece, 16000, 0.1, steady=True))
+            raw_words += [(text, *untighten(a + at / 16000, b + at / 16000, cuts)) for text, a, b in timed]
 
         confidences = normalize_confidence(probs, self.engine_id)
         words = [make_word(*raw, conf) for raw, conf in zip(raw_words, confidences)]
         return Transcript(words=words, audio_path=audio_path, engine=self.engine_id)
+
+    def _can_align(self) -> bool:
+        if self._align and self._aligner is None:
+            try:
+                self._aligner = Aligner()
+            except (ImportError, OSError) as e:  # no network on the first run, or no onnxruntime
+                self._align = False
+                warnings.warn(f"Word times stay as Whisper guessed them, so pause and pace scores are rougher: {e}", stacklevel=3)
+        return self._align

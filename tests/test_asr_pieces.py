@@ -3,8 +3,10 @@ import sys
 import types
 
 import numpy as np
+import pytest
 
 from speech_grading.analysis.silence import pieces
+from speech_grading.asr import faster_whisper_backend as backend
 from speech_grading.asr.faster_whisper_backend import FasterWhisperBackend
 
 SR = 16000
@@ -39,7 +41,20 @@ def test_every_piece_gets_the_prompt_and_times_stay_absolute(monkeypatch):
 
     monkeypatch.setitem(sys.modules, "faster_whisper",
                         types.SimpleNamespace(WhisperModel=Model, decode_audio=lambda p, sampling_rate: y))
+    monkeypatch.setattr(backend, "Aligner", lambda: lambda y, sr, words, quiet: words)
     t = FasterWhisperBackend().transcribe("x.wav")
     assert len(calls) == len(pieces(y, SR)) >= 3 and all("uh" in prompt for _, prompt in calls)
     offsets = np.cumsum([0] + [n for n, _ in calls[:-1]]) / SR
     assert np.allclose([w.start for w in t.words], offsets + 1.0)
+
+
+def test_without_the_aligner_whisper_times_are_kept_and_said_to_be_rougher(monkeypatch):
+    def offline():
+        raise FileNotFoundError("no network")
+
+    monkeypatch.setattr(backend, "Aligner", offline)
+    b = FasterWhisperBackend()
+    with pytest.warns(UserWarning, match="rougher"):
+        assert not b._can_align()
+    assert not b._can_align()  # asked once, not per piece
+    assert not FasterWhisperBackend(language=None)._can_align()
