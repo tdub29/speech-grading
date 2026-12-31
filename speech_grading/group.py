@@ -60,7 +60,8 @@ DEFINITIONS: dict[str, str] = {
 
 WEAK_NOTE = (
     "Pauses at commas and sentence ends are free; pauses inside a clause cost points. Transcription "
-    "tends to add punctuation where people pause, so some hesitations may go uncounted."
+    "tends to add punctuation where people pause, so some hesitations may go uncounted. It also misses "
+    "many ums and sometimes adds one, so um counts are estimates."
 )
 
 

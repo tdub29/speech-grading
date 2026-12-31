@@ -13,7 +13,7 @@ import json
 
 from jinja2 import Template
 
-from .schema import AxisScore, Finding, Report
+from .schema import AxisScore, Criterion, Finding, Report
 
 # Per-word coloring priority (first match wins for the word's class).
 _KIND_PRIORITY = ["tripped_up", "filler", "hedge", "weasel", "intensifier", "weak_word",
@@ -68,6 +68,7 @@ _PAGE = Template(
   .f-weak    { background:#dbeafe; border-bottom:2px solid #3b82f6; }
   .f-tripped { background:#fecaca; border-bottom:2px solid #dc2626; }
   .f-repeat  { background:#ede9fe; border-bottom:2px solid #8b5cf6; }
+  .pause.free { color:#6b7280 !important; }
   .pause { color:#dc2626; font-size:11px; font-weight:600; opacity:.8;
            padding:0 4px; white-space:nowrap; }
   .legend { display:flex; flex-wrap:wrap; gap:14px; color:var(--muted);
@@ -101,6 +102,7 @@ _PAGE = Template(
       {% else %}<span class="muted">{{ "seen, not scored" if c.seen else "not scored" }}</span><span class="pts"></span>{% endif %}
     </div>
     {% if c.feedback %}<p class="tip">{{ c.feedback|e }}</p>{% endif %}
+    {% if c.why %}<p class="tip">{{ c.why|e }}</p>{% endif %}
     {% endfor %}
     {% for n in a.notes %}<p class="tip">{{ n|e }}</p>{% endfor %}
     {% if a.unavailable %}<p class="tip">Not in this input: {{ a.unavailable|join("; ")|e }}</p>{% endif %}
@@ -116,7 +118,8 @@ _PAGE = Template(
     <span><i class="f-weak"></i>weak / hedge</span>
     <span><i class="f-tripped"></i>tripped up</span>
     <span><i class="f-repeat"></i>repetition</span>
-    <span class="pause">&#10629;pause&#10630;</span>
+    <span class="pause">&#10629;stall&#10630;</span>
+    <span class="pause free">&#10629;pause, not scored&#10630;</span>
   </div>
 
   {% if suggestions %}
@@ -149,7 +152,7 @@ _PAGE = Template(
 
 AXIS_TITLES = {"content": "Content", "physical": "Physical delivery"}
 LABELS = {"argument_evidence": "Argument and evidence"}
-_NO_SCORE = {"content": "Not judged yet", "physical": "Needs audio or word timing"}
+_NO_SCORE = {"content": "Not judged yet", "physical": "No total: part of the delivery was not measured"}
 
 
 def _label(name: str) -> str:
@@ -165,6 +168,15 @@ def _pause_note(notes: list[Finding]) -> list[str]:
             "These read as deliberate and are not scored."]
 
 
+def why(c: Criterion) -> str:
+    """The judge's reason and the first quote it rests on, with its time when there is one."""
+    quote = next((f for f in c.evidence if f.kind == "content_quote"), None)
+    if quote is None:
+        return ""
+    at = f"{int(quote.start // 60)}:{int(quote.start % 60):02d} " if quote.end > 0 else ""
+    return f'{c.observed.get("reason", "")} {at}"{quote.original}"'.strip()
+
+
 def _axis_view(axis: AxisScore) -> dict:
     return {
         "title": AXIS_TITLES[axis.axis],
@@ -173,7 +185,7 @@ def _axis_view(axis: AxisScore) -> dict:
         "criteria": [{"label": _label(c.name),
                       "points": None if c.score is None else round(c.score),
                       "seen": bool(c.observed) and axis.score is not None,
-                      "feedback": c.feedback} for c in axis.criteria],
+                      "feedback": c.feedback, "why": why(c)} for c in axis.criteria],
         "notes": _pause_note(axis.notes),
         "unavailable": [u.replace("_", " ") for u in axis.unavailable if not u.endswith(": not judged")
                         and u.split(":")[0] not in {c.name for c in axis.criteria}],
@@ -188,10 +200,24 @@ def highlight_transcript_html(report: Report) -> str:
 
     # Map each word index to the findings that color it.
     per_word: dict[int, list[Finding]] = {i: [] for i in range(n)}
+    # The physical axis decides which pauses count, so the marks show its verdict and not the older one.
+    physical = report.physical
+    judged = physical is not None and any(c.name == "hesitation" and c.score is not None for c in physical.criteria)
     pause_before: dict[int, Finding] = {}
+    free: set[int] = set()
+    if judged:
+        for f in physical.notes:
+            pause_before[f.word_index] = f
+            free.add(f.word_index)
+        for c in physical.criteria:
+            for f in c.evidence:
+                if "mid-clause" in f.rationale:
+                    pause_before[f.word_index] = f
+                    free.discard(f.word_index)
     for f in report.findings:
         if f.kind == "long_pause":
-            pause_before[f.word_index] = f
+            if not judged:
+                pause_before[f.word_index] = f
             continue
         a, b = f.resolved_span()
         for i in range(max(0, a), min(n - 1, b) + 1):
@@ -203,7 +229,7 @@ def highlight_transcript_html(report: Report) -> str:
             pf = pause_before[i]
             secs = pf.end - pf.start
             out.append(
-                f'<span class="pause" title="{html.escape(pf.rationale)}">'
+                f'<span class="pause{" free" if i in free else ""}" title="{html.escape(pf.rationale)}">'
                 f'&#10629;{secs:.1f}s&#10630;</span> '
             )
         text = html.escape(w.text)

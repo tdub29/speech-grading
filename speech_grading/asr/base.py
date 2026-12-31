@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 from abc import ABC, abstractmethod
 
-from ..lexicons import FILLED_PAUSES
+from ..lexicons import FILLED_PAUSES, is_spelled_out
 from ..schema import Transcript, Word, normalize_token
 
 
@@ -36,7 +36,7 @@ def make_word(text: str, start: float, end: float, confidence: float | None) -> 
     """One engine token as a canonical Word, with filled pauses flagged."""
     norm = normalize_token(text)
     return Word(text=text.strip(), start=start, end=end, confidence=confidence,
-                is_filled_pause=norm in FILLED_PAUSES, normalized=norm)
+                is_filled_pause=norm in FILLED_PAUSES and not is_spelled_out(text), normalized=norm)
 
 
 # Engines whose per-word score is already a linear probability in [0, 1].

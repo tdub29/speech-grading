@@ -33,6 +33,11 @@ def is_um(tok: str) -> bool:
     return tok in FILLED_PAUSES or bool(_STRETCHED_UM.fullmatch(tok))
 
 
+def is_spelled_out(text: str) -> bool:
+    """"HMM" or "MMM" in capitals is an acronym being read out, not a filled pause."""
+    return re.fullmatch(r"\W*[HM]{3,}\W*", text) is not None and "[" not in text
+
+
 # Discourse-marker fillers whose "filler-ness" depends on context.
 CONTEXT_FILLERS: set[str] = {
     "like", "so", "well", "right", "okay", "ok", "anyway", "anyways", "see",
