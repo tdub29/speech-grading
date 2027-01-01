@@ -217,10 +217,10 @@ The old delivery score is the comparison; no outside product was tested. Rows ma
 
 What that means in use:
 
-- Transcribing nearly the same recording twice moved one score by about 4 points. Two real takes will probably differ by more, so ignore changes under about 5.
+- Transcribing the same or nearly the same recording twice can move a score by 3 to 4 points. Two real takes will probably differ by more, so ignore changes under about 5.
 - This version hears more ums and stalls than the one before, so its scores run lower: 7.0 points on average on the 26 conference talks. Do not compare scores across versions.
 - Use the scores to find what to practise: where you stalled, how fast you talk, how flat you sound, which claim lacks support. Do not use them to rank people.
-- The transcript can contain words, repeats or ums you did not say. On 1 of 26 conference talks, 20 seconds of speech became 10 invented ums; runs like that are now caught and transcribed again, but shorter ones can get through. Play back a highlighted spot before acting on it.
+- The transcript can contain words, repeats or ums you did not say. On 1 of 26 conference talks, 20 seconds of speech became 10 invented ums; runs like that are now caught and transcribed again, but shorter ones can get through. That second pass can also drop real ums, so a stretch with four or more ums in six words may score too well. Play back a highlighted spot before acting on it.
 - Pace can read too fast, by about 0.4 syllables per second on 12 meeting clips, which cost 3 points on average and 21 at worst. Treat a result just past the fast limit with care.
 - Transcription often drops a bare "um" and sometimes adds one, and can move a stall to a nearby comma or sentence end, where pauses are free. Read both counts as estimates.
 - Not tested: interviews, meetings, and any language but English.

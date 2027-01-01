@@ -52,12 +52,18 @@ class FasterWhisperBackend(ASRBackend):
 
         if self._model is None:
             self._model = WhisperModel(self.model_size, device=self.device, compute_type=self.compute_type)
-        audio, cuts = tighten(decode_audio(audio_path, sampling_rate=16000), 16000)
+        try:
+            audio = decode_audio(audio_path, sampling_rate=16000)
+        except IndexError as e:  # PyAV found no audio stream
+            raise RuntimeError(f"no audio track in {audio_path}") from e
+        audio, cuts = tighten(audio, 16000)
         raw_words = []
         probs = []
         for at, end in pieces(audio, 16000):
             heard = self._hear(audio[at:end], _VERBATIM_PROMPT)
             if _echoes_prompt([w.word for w in heard]):
+                warnings.warn("A stretch came back as a run of ums and was transcribed again; real ums there may be missing",
+                              stacklevel=2)
                 heard = self._hear(audio[at:end], None)
             probs += [float(w.probability) for w in heard]
             timed = [(w.word, w.start, w.end) for w in heard]

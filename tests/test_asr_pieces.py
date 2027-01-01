@@ -94,7 +94,8 @@ def test_a_piece_that_echoes_the_prompt_is_heard_again_without_it(monkeypatch):
     monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(
         WhisperModel=Model, decode_audio=lambda p, sampling_rate: np.ones(10 * SR, dtype=np.float32) * 0.1))
     monkeypatch.setattr(backend, "Aligner", lambda: lambda y, sr, words, quiet: words)
-    t = FasterWhisperBackend().transcribe("x.wav")
+    with pytest.warns(UserWarning, match="run of ums"):
+        t = FasterWhisperBackend().transcribe("x.wav")
     assert [w.normalized for w in t.words] == ["search", "by", "user", "memory"]
     assert len(asked) == 2 and asked[1] is None
     assert not backend._echoes_prompt("my PhD thesis. Mmm, ah, ah, no, not".split())
