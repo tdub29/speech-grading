@@ -60,7 +60,8 @@ DEFINITIONS: dict[str, str] = {
 
 WEAK_NOTE = (
     "Pauses at commas and sentence ends are free; pauses inside a clause cost points. Transcription "
-    "tends to add punctuation where people pause, so some hesitations may go uncounted."
+    "tends to add punctuation where people pause, so some hesitations may go uncounted. It also misses "
+    "many ums and sometimes adds one, so um counts are estimates."
 )
 
 
@@ -316,7 +317,7 @@ def load_multitrack(folder: str, cfg: Config) -> Transcript:
         label = label_from_path(path, taken)
         track = path
         if cfg.enable_acoustic and not path.lower().endswith(".wav"):
-            track = pipeline.extract_audio_from_video(path)  # generic ffmpeg -> 16 kHz mono WAV
+            track = pipeline.wav_or_original(path)
         tt = backend.transcribe(track)
         engine = tt.engine
         for w in tt.words:

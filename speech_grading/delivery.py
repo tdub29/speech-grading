@@ -18,7 +18,7 @@ from speech_grading.analysis.pace import compute_pace, count_syllables
 from speech_grading.analysis.repetitions import detect_repetitions
 from speech_grading.analysis.silence import longer, pauses_by_boundary
 from speech_grading.config import Config
-from speech_grading.lexicons import is_um
+from speech_grading.lexicons import is_spelled_out, is_um
 from speech_grading.schema import AxisScore, Criterion, Finding, Transcript, Word, normalize_token
 
 # Development choices to be tuned, not validated quality bands.
@@ -28,6 +28,8 @@ SCORING = {
     "pace_falloff_sps": 1.5,       # this far outside the range scores 100/e
     "hesitation_half_rate": 6.0,   # charges per 100 fluent words that score 50
     "extra_signal": 0.25,          # each signal after the first at one boundary
+    "stall_ramp_sec": 0.5,         # a stall's charge grows from 0 to 1 over this long past the limit
+    "joined_gap_sec": 0.5,         # a shorter gap between two fluent words is speech, not a pause
     "pitch_full_st": 4.0,          # pitch SD that earns full pitch points
     "loudness_full_db": 7.0,       # loudness SD that earns full loudness points
     "pitch_share": 0.7,            # pitch part of vocal variety; loudness is the rest
@@ -36,10 +38,12 @@ _CHUNK_WORDS = 40
 # Praat's default 15 ms grid shifted against the words when a pause was added, moving the score.
 _FRAME_SEC = 0.01
 _MIN_VOICED_FRAMES = 100
+_FIRST_PASS_HZ = (75.0, 600.0)
 
 _CLOSERS = "[\"')\\]\u201d\u2019]*$"
 _STRONG = re.compile("(?:(?<!\\.)\\.|[?!;:\u2013\u2014]|--)" + _CLOSERS)
-_WEAK = re.compile("(?:,|\\.\\.|\u2026)" + _CLOSERS)
+# An ellipsis is not here: it marks a sentence that trailed off, which is the stall itself.
+_WEAK = re.compile("," + _CLOSERS)
 _CLIPPED = re.compile(r"\w-$")
 # Listener noises: `is_um` matches them, but they answer someone rather than stall.
 _BACKCHANNEL = {"mhm", "uh-huh", "huh"}
@@ -70,7 +74,7 @@ def _norm(w: Word) -> str:
 
 
 def _is_um(w: Word) -> bool:
-    return w.is_filled_pause or is_um(_norm(w))
+    return w.is_filled_pause or (is_um(_norm(w)) and not is_spelled_out(w.text))
 
 
 def _clock(sec: float) -> str:
@@ -162,20 +166,35 @@ def _rated_words(t: Transcript, fluent: list[int], cfg: Config) -> list[tuple[in
     words = t.words
     gaps = _merged(t.silences or t.acoustic_gaps.values())
     ends = [b for _, b in gaps]
-    rows = []
+    spoken = set(fluent)
+
+    def silent(lo: float, hi: float) -> float:
+        out = 0.0
+        for a, b in gaps[bisect.bisect_right(ends, lo):]:
+            if a >= hi:
+                break
+            out += min(hi, b) - max(lo, a)
+        return out
+
+    rows, links = [], []
     for i in fluent:
         w = words[i]
         syl = 0 if any(c.isdigit() for c in w.text) else count_syllables(w.text)
-        if syl:  # "2024" has no countable letters: drop its time along with its syllables
-            silent = 0.0
-            for a, b in gaps[bisect.bisect_right(ends, w.start):]:
-                if a >= w.end:
-                    break
-                silent += min(w.end, b) - max(w.start, a)
-            rows.append((i, syl, max(0.0, w.duration - silent)))
+        if not syl:  # "2024" has no countable letters: drop its time along with its syllables
+            continue
+        link = None
+        if i + 1 in spoken and i + 1 not in t.turn_starts:
+            gap = max(0.0, words[i + 1].start - w.end)
+            if gap < SCORING["joined_gap_sec"] and not silent(w.end, words[i + 1].start):
+                link = gap
+                links.append(gap)
+        rows.append((i, syl, max(0.0, w.duration - silent(w.start, w.end)), link))
+    # Whisper leaves small gaps between connected words, and dropping them made every clip read fast.
+    # A word before an um or a pause gets the usual gap, so a hesitation cannot move the pace.
+    usual = statistics.median(links) if links else 0.0
     cap = cfg.thresholds.get("wpm_word_cap_sec", 1.5)
-    typical = statistics.median(d for _, _, d in rows) if rows else 0.0
-    return [(i, s, typical if d > cap else d) for i, s, d in rows]
+    typical = statistics.median(d for _, _, d, _ in rows) if rows else 0.0
+    return [(i, s, (typical if d > cap else d) + (usual if link is None else link)) for i, s, d, link in rows]
 
 
 def _chunks(items: list) -> list[list]:
@@ -217,10 +236,18 @@ def _pace(t: Transcript, rated: list[tuple[int, int, float]], cfg: Config) -> Cr
         "rated_words": len(rated), "chunks": chunks})
 
 
+_COSTLIEST = {
+    "um": ("Ums", "Stay silent in those spots."),
+    "restart": ("Restarts", "Keep going from where you are instead of saying the words again."),
+    "stall": ("Stalls", "Finish the phrase, then pause at its end."),
+}
+
+
 def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
                 pause_long: float) -> tuple[Criterion, list[Finding]]:
     words = t.words
     charge, stalls, evidence, notes = 0.0, [], [], []
+    causes: dict[str, list[Finding]] = {"um": [], "restart": [], "stall": []}
     for b in bounds:
         at = b.b if b.b is not None else b.a
         long = longer(b.pause, pause_long)
@@ -232,7 +259,10 @@ def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
                                      original=f"(pause {b.shown:.2f}s)", score=0.0,
                                      rationale="Pause at a sentence or clause boundary. Not scored."))
             continue
-        cost = 1.0 + SCORING["extra_signal"] * (n - 1)
+        # Grows with length: 0.1 s of timing error at the limit must not cost a whole hesitation.
+        share = min(1.0, (b.pause - pause_long) / SCORING["stall_ramp_sec"]) if stall else 0.0
+        words_n = n - stall
+        cost = 1.0 + SCORING["extra_signal"] * (words_n - 1 + share) if words_n else share
         charge += cost
         if stall:
             stalls.append(b)
@@ -244,21 +274,22 @@ def _hesitation(t: Transcript, fluent: list[int], bounds: list[_Boundary],
         evidence.append(Finding(kind="hesitation", word_index=at, span=(lo, hi), start=b.start,
                                 end=max(b.start, b.end), score=cost, rationale="Hesitation: " + ", ".join(parts),
                                 original=" ".join(w.text for w in words[lo:hi + 1])))
+        causes["um" if b.ums else "restart" if b.repairs else "stall"].append(evidence[-1])
     ums = sum(len(b.ums) for b in bounds)
     repairs = sum(len(b.repairs) for b in bounds)
     rate = 100.0 * charge / len(fluent)
-    text = f"Um or uh: {ums}. Mid-clause stalls over {pause_long:g}s: {len(stalls)}. Restarted or repeated words: {repairs}."
-    if stalls:
-        worst = sorted(stalls, key=lambda b: -b.shown)[:3]
-        text += " Longest stalls: " + "; ".join(
-            f"{_clock(b.start)} ({b.shown:.1f}s"
-            + (f' after "{words[b.a].text}")' if b.a is not None else " at the start of a turn)") for b in worst)
-        text += ". Finish the phrase, then pause at its end."
-    elif evidence:
-        text += " At " + ", ".join(_clock(f.start) for f in evidence[:5]) + ". Leave those spots silent."
+    text = (f"Um or uh written down: {ums} (an estimate)." if ums else
+            "No ums were written down, which does not prove there were none.")
+    text += f" Mid-clause stalls over {pause_long:g}s: {len(stalls)}. Restarted or repeated words: {repairs}."
+    if evidence:
+        cause = max(causes, key=lambda c: sum(f.score for f in causes[c]))
+        worst = sorted(causes[cause], key=lambda f: (-f.score, -(f.end - f.start)))[:3]
+        text += f" {_COSTLIEST[cause][0]} cost the most: " + "; ".join(
+            f"{_clock(f.start)} ({f.rationale.removeprefix('Hesitation: ')}"
+            + (f' after "{words[f.span[0]].text}")' if cause == "stall" else ")") for f in worst) + f". {_COSTLIEST[cause][1]}"
     crit = Criterion(name="hesitation", weight=SCORING["weights"]["hesitation"], feedback=text, evidence=evidence,
                      score=100.0 / (1.0 + rate / SCORING["hesitation_half_rate"]), observed={
-                         "filled_pauses": ums, "midclause_pauses": len(stalls), "repairs": repairs,
+                         "filled_pauses": ums, "filled_pauses_exact": False, "midclause_pauses": len(stalls), "repairs": repairs,
                          "hesitation_boundaries": len(evidence), "hesitations_per_100w": round(rate, 2),
                          "fluent_words": len(fluent), "deliberate_pauses": len(notes)})
     return crit, notes
@@ -283,7 +314,14 @@ def _vocal_variety(t: Transcript, fluent: list[int], cfg: Config) -> tuple[Crite
 
     try:
         sound = parselmouth.Sound(t.audio_path).convert_to_mono()
-        pitch = sound.to_pitch(time_step=_FRAME_SEC, pitch_floor=_F0_MIN_HZ, pitch_ceiling=_F0_MAX_HZ)
+        pitch = sound.to_pitch(time_step=_FRAME_SEC, pitch_floor=_FIRST_PASS_HZ[0], pitch_ceiling=_FIRST_PASS_HZ[1])
+        rough = pitch.selected_array["frequency"]
+        if (rough > 0).any():
+            # One wide range for everyone reads half or double the true pitch on some voices, and
+            # each jump counted as lively. The second pass searches this speaker's own range.
+            q25, q75 = np.percentile(rough[rough > 0], [25, 75])
+            pitch = sound.to_pitch(time_step=_FRAME_SEC, pitch_floor=max(_F0_MIN_HZ, 0.75 * q25),
+                                   pitch_ceiling=min(_F0_MAX_HZ, 2.5 * q75))
         level = sound.to_intensity(minimum_pitch=_F0_MIN_HZ, time_step=_FRAME_SEC)
     except Exception:  # Praat raises its own error types on short or unreadable audio
         return None, "the audio could not be read"
@@ -308,7 +346,11 @@ def _vocal_variety(t: Transcript, fluent: list[int], cfg: Config) -> tuple[Crite
                       + (1 - share) * min(1.0, loud_sd / SCORING["loudness_full_db"]))
     text = f"Pitch varied by {pitch_sd:.1f} semitones and loudness by {loud_sd:.1f} dB (standard deviations)."
     parts = [(c, m) for c in _chunks(fluent) if (m := measure(c))[2] >= _MIN_VOICED_FRAMES]
-    if len(parts) > 1:
+    pitch_cost = share * (1 - min(1.0, pitch_sd / SCORING["pitch_full_st"]))
+    loud_cost = (1 - share) * (1 - min(1.0, loud_sd / SCORING["loudness_full_db"]))
+    if loud_cost > pitch_cost:
+        text += " Loudness costs more here than pitch: say the key word in each sentence louder than its neighbours."
+    elif pitch_cost > 0 and len(parts) > 1:
         c, m = min(parts, key=lambda p: p[1][0])
         text += (f" Flattest stretch: {_clock(t.words[c[0]].start)} to {_clock(t.words[c[-1]].end)}"
                  f" at {m[0]:.1f} semitones. Pick one word in each sentence there and lift it.")
@@ -343,13 +385,18 @@ def compute_physical(t: Transcript, cfg: Config) -> AxisScore:
         else:
             missing["vocal_variety"] = why
     total = sum(c.weight for c in criteria.values())
-    score = round(sum(c.score * c.weight for c in criteria.values()) / total, 1) if total else None
+    # A missing part is not a good part: dropping it and rescaling gave a talk full of ums 100.
+    score = round(sum(c.score * c.weight for c in criteria.values()) / total, 1) if total and not missing else None
     for c in criteria.values():
         c.score = round(c.score, 1)
     basis = ""
     if criteria:
         basis = "word timings and audio" if "vocal_variety" in criteria else "word timings"
-        basis = f"Measured from {basis}. Speech recognition can drop ums, so the um count is a minimum."
+        basis = f"Measured from {basis}. Transcripts miss many ums and sometimes add one, so the um count is an estimate."
+        if missing:
+            basis += " No total is given because part of the delivery could not be measured."
+        if "vocal_variety" in criteria and not t.silences and len(fluent) >= 100:
+            basis += " No clear silence was heard, often because of background noise, so pace and pauses are less certain."
     return AxisScore(
         axis="physical", score=score, basis=basis, notes=notes,
         criteria=[criteria.get(n) or Criterion(name=n, weight=w, feedback=f"Not measured: {missing[n]}.")

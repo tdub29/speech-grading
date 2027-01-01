@@ -89,7 +89,7 @@ class Config(BaseModel):
     audience: Optional[str] = None       # told to the content judge, e.g. "new hires"
     weights: dict[str, float] = Field(default_factory=lambda: dict(DEFAULT_WEIGHTS))  # legacy overall_score only
     thresholds: dict[str, Any] = Field(default_factory=lambda: json.loads(json.dumps(DEFAULT_THRESHOLDS)))
-    enable_acoustic: bool = False        # prosody track (needs audio + parselmouth/librosa)
+    enable_acoustic: Optional[bool] = None  # audio measures; None: the command line uses them when installed
     enable_video: bool = True            # visual tier runs automatically for video input if deps+models exist
     mode: str = "default"                # visual profile: default|zoom|phone|stage|interview
     av_offset_sec: float = 0.0           # added to transcript times to align with video (separate audio/transcript)

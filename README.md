@@ -13,7 +13,7 @@ Analysis runs offline on CPU with no model download. Optional extras add local s
 
 ![Orator report showing separate content and physical delivery scores above a highlighted synthetic transcript](docs/images/orator-synthetic-report.jpg)
 
-A synthetic timestamped transcript, analyzed with the offline lexicon. The report shows both scores with one change to make per criterion, and highlights fillers, hedges, repetitions, and hesitation-linked word choices. The rendered report is [examples/sample_report.html](examples/sample_report.html); GitHub shows its source, so download it and open it in a browser.
+A computer voice reading a short script, transcribed and scored by Orator; the content scores come from an example reply. The report shows both scores, with one change to make per criterion, and highlights fillers, hedges, repetitions, and hesitation-linked word choices. The rendered report is [examples/sample_report.html](examples/sample_report.html); GitHub shows its source, so download it and open it in a browser.
 
 ## From recording to feedback
 
@@ -102,7 +102,7 @@ orator talk.mp4 --mode zoom --html report.html
 
 For video, orator pulls a 16 kHz WAV out with ffmpeg (on PATH) for ASR and prosody, and tracks smile, gaze, chin pitch and hand-to-face contact.
 
-Open `report.html` to view both scores, the criteria behind them, and the highlighted transcript. A static sample output is checked in at [sample report](examples/sample_report.html).
+Open `report.html` to view the scores, the criteria behind them, and the highlighted transcript. A static sample output is checked in at [sample report](examples/sample_report.html).
 
 ## Input formats and video analysis
 
@@ -110,7 +110,7 @@ Orator accepts text transcripts, audio recordings, or video files:
 
 - **Text transcripts (`.txt`, `.md`, `.vtt`, `.srt`):** Runs offline text analysis (fillers, weak words, vocabulary, readability). Physical delivery is not scored without timestamps.
 - **Timed transcripts (`.json`):** Canonical word-timestamp fixtures that enable pace and pause measures offline without model dependencies.
-- **Audio recordings (`.wav`, `.mp3`, any other extension):** Transcribed locally via ASR. Adding `--acoustic` measures pitch dynamics (F0 variation) and energy contour.
+- **Audio recordings (`.wav`, `.mp3`, any other extension):** Transcribed locally via ASR. With the `acoustic` extra installed, Orator also measures pitch and loudness. The physical delivery total needs that; without it, or from a transcript alone, you get pace and hesitation but no total. Formats such as `.m4a` also need ffmpeg on PATH.
 - **Video recordings (`.mp4`, `.mov`, `.mkv`, `.webm`, `.avi`, `.m4v`):** Audio extracted with ffmpeg, transcribed via ASR, and analyzed for visual behavior. Without ffmpeg, ASR reads the video directly where the backend can, and prosody is skipped.
 
 ### Multi-speaker transcripts
@@ -185,7 +185,7 @@ orator talk.mp4 --visual-rows features.jsonl
 | Physical criterion | Weight | How it is measured | Inputs required |
 |---|---|---|---|
 | Pace | .25 | syllables per second of actual talking; full points from 3.5 to 5.5. Pauses do not count as slow talking | timestamps |
-| Hesitation | .45 | ums and uhs, pauses inside a clause and restarts, per 100 words. One charge per spot, plus a quarter for each extra signal there, so an "um" inside a pause costs 1.25, not 2. Pauses at commas and sentence ends are free | timestamps |
+| Hesitation | .45 | ums and uhs, pauses inside a clause and restarts, per 100 words. One charge per spot, plus a quarter for each extra signal there, so an "um" inside a pause costs 1.25, not 2. A stall costs more the longer it lasts, up to a full charge. Pauses at commas and sentence ends are free | timestamps |
 | Vocal variety | .30 | spread of pitch and loudness while voiced, after removing recording level | audio + `acoustic` extra |
 
 | Content criterion | Question |
@@ -203,22 +203,26 @@ The JSON report also keeps `overall_score` and the older per-dimension scores so
 
 ### How far to trust the scores
 
-Each set of recordings was scored once. All but the last row use speech the scores were not built on. The current single score is the comparison; no outside product was tested.
+The old delivery score is the comparison; no outside product was tested. Rows marked *previous* were measured with the version before this one and not run again.
 
 | Check | Result |
 |---|---|
-| Physical delivery against people's ratings of 26 conference talks | rank correlation .62 (95% range .26 to .86). The old delivery score reached .21. Words per minute alone reached .65, so this score is **not** shown to rank speakers better than speaking rate does |
-| Physical delivery against experts' fluency and prosody ratings of 125 Mandarin speakers reading English | .60 (.46 to .72). The old delivery score reached .65 and words per minute .68, so the gain over the old score on conference talks did **not** repeat here |
-| Content against 15 raters on 72 short debate openings | .69 (.52 to .81). Word count reached -.01, the old wording score -.05. Part of this comes from telling types of speech apart: within one type it is .50 |
-| Added pause or "um", words and timing known exactly | lowered the physical score on 12 of 12 clips and never moved content |
-| The same edits, audio transcribed again, on two sets of 12 talks | the 1.5 s pause was found on 24 of 24 clips but cost points on only 14, usually because the new transcript shifted a word across the pause, which left it beside a comma or sentence end already there. A bare "um" cost a point or more on 7 of 24. The limit was a 1.0 point rise: the first set had one of 2.3 (0.4 after a rounding bug was fixed) and the second, scored with the fix, reached 2.3 again, so this check **failed twice**. The rises above 1.0 came from pauses elsewhere in the talk that the new transcript timed, punctuated or worded differently |
-| 26 older test edits (speed, pitch, loudness, pauses) | 22 moved the right measure: all 20 for speed, pitch and loudness, 2 of 5 pauses, 0 of 1 "um". One pause that used to register no longer does, so this check **failed** too |
+| Physical delivery against people's ratings of 26 conference talks | rank correlation .51 (95% range .18 to .76), counting a repair one of these talks prompted (.50 before it). The previous version reached .62 on the same talks and the old delivery score .32. The limit was a drop of .05, so this check **failed**, though 26 talks cannot settle a gap this size (95% range of the change -.42 to +.23). Hesitation alone follows the raters' scores for fillers more closely than before, .77 against .60, but that gain is unsettled too (-.17 to +.55). Words per minute alone reached .60, so this score is **not** shown to rank speakers better than speaking rate does |
+| *Previous:* physical delivery against experts' fluency and prosody ratings of 125 Mandarin speakers reading English | .60 (.46 to .72). The old delivery score reached .65 and words per minute .68, so the gain over the old score on conference talks did **not** repeat here |
+| *Previous:* content against 15 raters on 72 short debate openings | .69 (.52 to .81). Word count reached -.01, the old wording score -.05. Part of this comes from telling types of speech apart: within one type it is .50 |
+| *Previous:* added pause or "um", words and timing known exactly | lowered the physical score on 12 of 12 clips and never moved content |
+| Edits to 12 talks never used before, audio transcribed again, limits set beforehand, the one for volume loosened after earlier trials | **passed**. A 1.5 s pause inside a clause cost 1.3 to 2.6 points on 12 of 12 (the previous version charged 14 of 24 on other talks). With an "um" inside that pause, 10 of 12 lost points, mostly for the pause: the "um" itself was written down in 4. One talk rose by 0.9. A volume change alone moved 11 of 12 by less than 1 point and one by 1.9 |
+| A bare "um" added to the same 12 talks | charged on only 2 of 12. It never raised the score by more than 0.9. One talk fell 5.2, about 4 of it because other words were transcribed differently |
+| *Previous:* 26 older test edits (speed, pitch, loudness, pauses) | 22 moved the right measure: all 20 for speed, pitch and loudness, 2 of 5 pauses, 0 of 1 "um". One pause that used to register no longer does, so this check **failed** too |
 
 What that means in use:
 
-- Two-minute copies of one recording, changed only in volume or by a pause at a sentence end, scored up to 5.2 points apart after transcription. A volume change alone moved one clip by 4.2; it moved the old score by up to 4.8. Two real takes will probably differ by more, so ignore small changes.
+- Transcribing the same or nearly the same recording twice can move a score by 3 to 4 points. Two real takes will probably differ by more, so ignore changes under about 5.
+- This version hears more ums and stalls than the one before, so its scores run lower: 7.0 points on average on the 26 conference talks. Do not compare scores across versions.
 - Use the scores to find what to practise: where you stalled, how fast you talk, how flat you sound, which claim lacks support. Do not use them to rank people.
-- Transcription often drops a bare "um", and can move a stall to a nearby comma or sentence end, where pauses are free. Both counts are minimums.
+- The transcript can contain words, repeats or ums you did not say. On 1 of 26 conference talks, 20 seconds of speech became 10 invented ums; runs like that are now caught and transcribed again, but shorter ones can get through. That second pass can also drop real ums, so a stretch with four or more ums in six words may score too well. Play back a highlighted spot before acting on it.
+- Pace can read too fast, by about 0.4 syllables per second on 12 meeting clips, which cost 3 points on average and 21 at worst. Treat a result just past the fast limit with care.
+- Transcription often drops a bare "um" and sometimes adds one, and can move a stall to a nearby comma or sentence end, where pauses are free. Read both counts as estimates.
 - Not tested: interviews, meetings, and any language but English.
 
 ### How "tripped-up" detection works
@@ -235,9 +239,9 @@ A weak word surfaces as a stumble only when it co-occurs with a hesitation signa
 ## Privacy and network boundaries
 
 - **Core transcript mode (`pip install -e .`):** Runs 100% locally and offline.
-- **ASR mode (`pip install -e ".[asr]"`):** Downloads `faster-whisper` model weights on first run, then transcribes locally.
+- **ASR mode (`pip install -e ".[asr]"`):** Downloads the `faster-whisper` model and a 95 MB word-timing model on first run, then transcribes locally.
 - **LLM mode (`--llm`):** Sends transcript text to the Anthropic API.
-- **Data hygiene:** `tests/fixtures/sample_transcript.json` and `examples/sample_report.html` are synthetic fixtures. Keep personal audio recordings and private transcripts outside the repository.
+- **Data hygiene:** `tests/fixtures/sample_transcript.json` and `examples/sample_report.html` are synthetic. Keep personal audio recordings and private transcripts outside the repository.
 
 ## Development
 

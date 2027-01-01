@@ -19,7 +19,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from speech_grading.lexicons import FILLED_PAUSES
+from speech_grading.lexicons import FILLED_PAUSES, is_spelled_out
 
 _PUNCT_STRIP = re.compile(r"^[^\w']+|[^\w']+$")
 
@@ -414,7 +414,7 @@ def derive_transcript_fields(t: Transcript) -> Transcript:
         if not w.normalized:
             w.normalized = normalize_token(w.text)
         # Supplied transcripts rarely flag these; unflagged, an "um" counted as a spoken word.
-        w.is_filled_pause = w.is_filled_pause or w.normalized in FILLED_PAUSES
+        w.is_filled_pause = w.is_filled_pause or (w.normalized in FILLED_PAUSES and not is_spelled_out(w.text))
 
     # speaking_sec = summed phonation time; duration_sec = wall-clock span.
     t.speaking_sec = round(sum(w.duration for w in words), 4)

@@ -2,6 +2,8 @@
 import sys
 import types
 
+import numpy as np
+
 
 def test_backend_pins_english_and_defaults_to_medium(monkeypatch):
     built, calls = [], []
@@ -14,7 +16,8 @@ def test_backend_pins_english_and_defaults_to_medium(monkeypatch):
             calls.append(kw)
             return [], None
 
-    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=StubModel))
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(
+        WhisperModel=StubModel, decode_audio=lambda path, sampling_rate: np.zeros(sampling_rate)))
     from speech_grading.asr.faster_whisper_backend import FasterWhisperBackend
     from speech_grading.config import Config
 

@@ -13,6 +13,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import datetime
 import json
 import os
@@ -23,7 +24,7 @@ from .config import Config, load_config
 from .content import build_content_request
 from .group import grade_group
 from .pipeline import load_input, run_pipeline
-from .report import render_group_html, render_group_json, render_html, render_json
+from .report import render_group_html, render_group_json, render_html, render_json, why
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -54,7 +55,8 @@ def _build_parser() -> argparse.ArgumentParser:
                    help="score content from this filled-in reply (--group: a folder of <speaker>.json)")
     p.add_argument("--occasion", default=None, help="content judging: what the speech was for")
     p.add_argument("--audience", default=None, help="content judging: who it was for")
-    p.add_argument("--acoustic", action="store_true", help="enable the prosody track")
+    p.add_argument("--acoustic", action=argparse.BooleanOptionalAction, default=None,
+                   help="measure pitch, loudness and silence from the audio (on when its packages are installed)")
     p.add_argument("--html", default=None, help="write an HTML report to this path")
     p.add_argument("--json", dest="json_out", default=None,
                    help="write a JSON report to this path")
@@ -100,8 +102,11 @@ def _config_from_args(args) -> Config:
         cfg.use_llm = args.use_llm
     if args.effort:
         cfg.llm_effort = args.effort
-    if args.acoustic:
-        cfg.enable_acoustic = True
+    # Without the audio measures there is no physical total, so they are on unless declined or not installed.
+    if args.acoustic is not None:
+        cfg.enable_acoustic = args.acoustic
+    elif cfg.enable_acoustic is None:
+        cfg.enable_acoustic = all(importlib.util.find_spec(m) for m in ("parselmouth", "librosa"))
     if args.wordchoice_json:
         cfg.wordchoice_json = args.wordchoice_json
     if args.content_json:
@@ -284,6 +289,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(title)
         for c in axis.criteria:
             print(f"  {c.name.replace('_', ' '):<25} {'  -' if c.score is None else f'{c.score:>3.0f}'}  {c.feedback}")
+            if quoted := why(c):
+                print(f"  {'':<30}  {quoted}")
         if axis.score is None and axis.axis == "content":
             print("  not judged: " + axis.basis)
         elif axis.unavailable:

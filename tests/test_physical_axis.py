@@ -84,6 +84,12 @@ def _variants(t: Transcript, i: int):
             yield "um inside the pause, commas", _insert(t, i, [("um,", 0.3)], before=0.2, absorb=True, comma=True)
 
 
+def _timed_score(axis):
+    """The parts word timing can measure, at their weights. The real total also needs the audio."""
+    parts = [c for c in axis.criteria if c.score is not None]
+    return sum(c.score * c.weight for c in parts) / sum(c.weight for c in parts)
+
+
 def _crit(axis, name):
     return next(c for c in axis.criteria if c.name == name)
 
@@ -100,8 +106,8 @@ def _violations(t: Transcript) -> list[str]:
             new = compute_physical(v, CFG)
             silence = name.startswith("silence")
             old_h, new_h = _crit(base, "hesitation"), _crit(new, "hesitation")
-            if new.score > base.score or new_h.score > old_h.score:
-                bad.append(f"{i} {name}: total {base.score} -> {new.score}")
+            if _timed_score(new) > _timed_score(base) or new_h.score > old_h.score:
+                bad.append(f"{i} {name}: total {_timed_score(base)} -> {_timed_score(new)}")
             if not silence and "repeat" not in name and i in lexical_repeat | {0} \
                     and "inside" not in name and new_h.score >= old_h.score:
                 bad.append(f"{i} {name}: um was free")
@@ -132,9 +138,9 @@ def test_each_boundary_is_charged_once():
     rate = lambda v: _crit(compute_physical(v, CFG), "hesitation").observed["hesitations_per_100w"]  # noqa: E731
     per = 100 / len(t.words)
     assert rate(t) == 0
-    assert rate(_insert(t, 5, [], before=1.0)) == pytest.approx(per, abs=0.01)
+    assert rate(_insert(t, 5, [], before=1.5)) == pytest.approx(per, abs=0.01)
     assert rate(_insert(t, 5, [("um", 0.3)])) == pytest.approx(per, abs=0.01)
-    assert rate(_insert(t, 5, [("um,", 0.3)], before=1.0, comma=True)) == pytest.approx(1.25 * per, abs=0.01)
+    assert rate(_insert(t, 5, [("um,", 0.3)], before=1.5, comma=True)) == pytest.approx(1.25 * per, abs=0.01)
     # "the um the budget" and an um that ASR wrote as its own sentence
     assert rate(_insert(t, 6, [("um", 0.3), ("the", 0.24)])) == pytest.approx(1.25 * per, abs=0.01)
     assert rate(_insert(t, 13, [("Um.", 0.3)])) == pytest.approx(per, abs=0.01)
@@ -142,7 +148,7 @@ def test_each_boundary_is_charged_once():
 
 def test_boundary_pause_is_a_note_with_no_points_either_way():
     base, paused = compute_physical(_timed(), CFG), compute_physical(_timed(gaps={7: 1.2, 13: 2.0}), CFG)
-    assert paused.score == base.score
+    assert _timed_score(paused) == _timed_score(base)
     assert [n.kind for n in paused.notes] == ["deliberate_pause"] * 2
     assert _crit(paused, "hesitation").observed["deliberate_pauses"] == 2
 
@@ -154,7 +160,7 @@ def test_um_that_opens_a_turn_is_charged_and_the_turn_gap_is_not():
     assert base.notes == [] and _crit(base, "hesitation").score == 100
     opened = compute_physical(_insert(t, 13, [("Um,", 0.3)]), CFG)
     assert _crit(opened, "hesitation").observed["filled_pauses"] == 1
-    assert opened.score < base.score
+    assert _timed_score(opened) < _timed_score(base)
     assert _violations(t) == []
 
 
@@ -185,7 +191,7 @@ def test_equal_syllable_swap_leaves_the_total_unchanged():
         v = t.model_copy(deep=True)
         tail = w.text[len(w.text.rstrip(".,")):]
         v.words[i].text, v.words[i].normalized = new + tail, new
-        assert compute_physical(v, CFG).score == base.score, w.text
+        assert _timed_score(compute_physical(v, CFG)) == _timed_score(base), w.text
 
 
 def test_repairs_are_function_word_repeats_and_clipped_starts_only():
@@ -214,7 +220,7 @@ def test_missing_inputs_are_none_never_a_guess():
 def test_feedback_names_times():
     axis = compute_physical(_timed(gaps={5: 1.2}), CFG)
     assert "0:0" in _crit(axis, "pace").feedback
-    assert '0:02 (1.3s after "fix")' in _crit(axis, "hesitation").feedback
+    assert '0:02 (1.3s mid-clause after "fix")' in _crit(axis, "hesitation").feedback
 
 
 def _voice(np, sr, spans, sweep_st, seconds):
@@ -306,7 +312,7 @@ def test_a_pause_added_between_two_stalls_does_not_join_them():
         x.start, x.end = x.start + 3, x.end + 3
     two = t.model_copy(update={"silences": [(2.0, 2.8), (4.2, 5.0)]})
     three = t.model_copy(update={"silences": [(2.0, 2.8), (3.2, 3.8), (4.2, 5.0)]})
-    assert compute_physical(three, CFG).score <= compute_physical(two, CFG).score < compute_physical(t, CFG).score
+    assert _timed_score(compute_physical(three, CFG)) <= _timed_score(compute_physical(two, CFG)) < _timed_score(compute_physical(t, CFG))
 
 
 def test_a_longer_stall_stays_on_its_side_of_a_stretched_word():
@@ -317,7 +323,7 @@ def test_a_longer_stall_stays_on_its_side_of_a_stretched_word():
     longer = _insert(t, 14, [], before=0.9)
     longer.words[13].end = longer.words[14].start - 0.01
     assert w[12].text == "today." and longer.silences[0][1] - longer.silences[0][0] > 1.6
-    assert compute_physical(longer, CFG).score <= compute_physical(t, CFG).score < 100
+    assert _timed_score(compute_physical(longer, CFG)) <= _timed_score(compute_physical(t, CFG)) < 100
 
 
 def test_reported_length_is_the_silence_heard_not_the_word_gap():
@@ -343,7 +349,41 @@ def test_a_pause_at_the_limit_does_not_flip_on_float_error():
             at += {"finish": first, "whole": 0.70}.get(w, 0.0)
             words.append(Word(text=w, start=at, end=at + 0.36))
             at += 0.36
-        return compute_physical(derive_transcript_fields(Transcript(words=words)), CFG).score
+        return _timed_score(compute_physical(derive_transcript_fields(Transcript(words=words)), CFG))
 
-    scores = [score(0.9 + k / 100) for k in range(60)]
+    scores = [score(1.3 + k / 100) for k in range(60)]
     assert max(scores) == min(scores)
+
+
+def test_transcription_hears_the_same_sound_whatever_the_volume_or_added_silence():
+    pytest.importorskip("librosa")
+    np = pytest.importorskip("numpy")
+    from speech_grading.analysis.silence import tighten, untighten
+
+    sr, rng = 16000, np.random.default_rng(1)
+    hush = rng.normal(0, 1e-5, sr)
+    a, b = rng.normal(0, 0.1, 2 * sr), rng.normal(0, 0.1, 2 * sr)
+    short, long = np.concatenate([a, hush, b]), np.concatenate([a, hush, hush, hush, b])
+    one, cut1 = tighten(short, sr)
+    three, cut3 = tighten(long * 0.5, sr)
+    assert abs(len(one) - len(three)) <= 0.03 * sr and abs(np.abs(one).max() - np.abs(three).max()) < 1e-9
+    assert abs(cut3[0][1] - cut1[0][1] - 2.0) < 0.03
+    at = cut3[0][0]
+    assert untighten(0.5, 1.0, cut3) == (0.5, 1.0)
+    start, end = untighten(at + 0.2, at + 0.6, cut3)
+    assert abs(start - 5.05) < 0.1 and abs(end - start - 0.4) < 1e-6
+    # a word laid across the cut keeps to the side holding more of it
+    assert untighten(at - 0.3, at + 0.1, cut3) == (at - 0.3, at)
+    assert untighten(at - 0.1, at + 0.3, cut3)[0] >= at + 2.0
+    assert tighten(np.zeros(sr), sr)[1] == []
+
+
+def test_a_stall_costs_more_as_it_grows_and_little_at_the_limit():
+    def score(sec):
+        t = _timed()
+        i = next(k for k in range(2, len(t.words)) if t.words[k - 1].text[-1].isalnum())
+        return _timed_score(compute_physical(_insert(t, i, [], before=sec), Config()))
+
+    costs = [score(0.0) - score(s) for s in (0.75, 0.9, 1.5, 3.0)]
+    assert 0 <= costs[0] < costs[1] < costs[2] == costs[3]
+    assert costs[0] < 0.3 * costs[2]
