@@ -76,3 +76,25 @@ def test_a_piece_the_aligner_cannot_read_keeps_whisper_times(monkeypatch):
     monkeypatch.setattr(backend, "Aligner", lambda: refuse)
     with pytest.warns(UserWarning, match="rougher"):
         assert [w.end for w in FasterWhisperBackend().transcribe("x.wav").words] == [0.01]
+
+
+def test_a_piece_that_echoes_the_prompt_is_heard_again_without_it(monkeypatch):
+    asked = []
+
+    class Model:
+        def __init__(self, *a, **k): ...
+
+        def transcribe(self, audio, **k):
+            asked.append(k["initial_prompt"])
+            said = " here, but, er, hmm, er, hmm," if k["initial_prompt"] else " search by user memory"
+            words = [types.SimpleNamespace(word=" " + w, start=i / 2, end=i / 2 + 0.4, probability=0.9)
+                     for i, w in enumerate(said.split())]
+            return [types.SimpleNamespace(words=words)], None
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(
+        WhisperModel=Model, decode_audio=lambda p, sampling_rate: np.ones(10 * SR, dtype=np.float32) * 0.1))
+    monkeypatch.setattr(backend, "Aligner", lambda: lambda y, sr, words, quiet: words)
+    t = FasterWhisperBackend().transcribe("x.wav")
+    assert [w.normalized for w in t.words] == ["search", "by", "user", "memory"]
+    assert len(asked) == 2 and asked[1] is None
+    assert not backend._echoes_prompt("my PhD thesis. Mmm, ah, ah, no, not".split())

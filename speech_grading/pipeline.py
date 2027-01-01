@@ -9,6 +9,7 @@ Two entry points:
 from __future__ import annotations
 
 import os
+import warnings
 
 from .analysis.fillers import detect_fillers
 from .analysis.pace import compute_pace
@@ -34,6 +35,9 @@ from .schema import (
 from .scorer import score
 from .wordchoice.base import analyze_word_choice
 
+# Praat and librosa open these directly; phone and call formats (.m4a, .aac, .wma) need a WAV copy.
+_PRAAT_READS = (".wav", ".flac", ".mp3", ".aif", ".aiff")
+
 # WordChoiceFinding.issue_type -> Finding.kind
 _ISSUE_KIND = {"tripped_up": "tripped_up", "weak": "weak_word", "hedge": "hedge", "filler": "filler"}
 
@@ -54,6 +58,8 @@ def _attach_acoustic_silences(t: Transcript, cfg: Config) -> None:
         t.silences = find_silences(t.audio_path, 0.25, steady=True)
     except ImportError:  # librosa missing: prosody already says so; word gaps stand alone
         return
+    except Exception as e:  # a format librosa cannot open, or a damaged file: keep the word gaps
+        warnings.warn(f"Pauses come from word times only, the audio could not be read: {e}", stacklevel=2)
 
 
 def _wordchoice_to_findings(t: Transcript, wcs: list[WordChoiceFinding]) -> list[Finding]:
@@ -180,6 +186,15 @@ def extract_audio_from_video(video_path: str) -> str:
     return out_path
 
 
+def wav_or_original(path: str) -> str:
+    """A WAV copy the audio measures can read, or ``path`` itself when ffmpeg cannot make one."""
+    try:
+        return extract_audio_from_video(path)
+    except RuntimeError as e:
+        warnings.warn(f"The audio measures may be missing: {e}", stacklevel=2)
+        return path
+
+
 def load_input(input_path: str, cfg: Config) -> Transcript:
     """Resolve an input path to a canonical Transcript.
 
@@ -211,6 +226,8 @@ def load_input(input_path: str, cfg: Config) -> Transcript:
                 audio_path = extract_audio_from_video(input_path)
             except RuntimeError as e:
                 raise RuntimeError(f"cannot read audio from {input_path} (no audio track?): {e}") from e
+        elif cfg.enable_acoustic and ext not in _PRAAT_READS:
+            audio_path = wav_or_original(input_path)
         t = backend.transcribe(audio_path)
         if not t.audio_path:
             t.audio_path = audio_path

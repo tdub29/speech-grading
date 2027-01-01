@@ -15,11 +15,19 @@ from __future__ import annotations
 import warnings
 
 from ..analysis.silence import _quiet_spans, pieces, tighten, untighten
-from ..schema import Transcript
+from ..lexicons import is_um
+from ..schema import Transcript, normalize_token
 from .align import Aligner
 from .base import ASRBackend, make_word, normalize_confidence
 
 _VERBATIM_PROMPT = "Umm, uh, like, you know, I mean, so, basically, er, hmm..."
+
+
+def _echoes_prompt(words: list[str]) -> bool:
+    """Four ums in any six words: Whisper lost the speech and is repeating the prompt. Real talk
+    reached three in six at most on 109 transcripts; the one run of this kind reached six."""
+    ums = [is_um(normalize_token(w)) for w in words]
+    return any(sum(ums[i : i + 6]) >= 4 for i in range(len(ums)))
 
 
 class FasterWhisperBackend(ASRBackend):
@@ -48,15 +56,9 @@ class FasterWhisperBackend(ASRBackend):
         raw_words = []
         probs = []
         for at, end in pieces(audio, 16000):
-            segments, _info = self._model.transcribe(
-                audio[at:end],
-                word_timestamps=True,
-                condition_on_previous_text=False,
-                initial_prompt=_VERBATIM_PROMPT,
-                vad_filter=self.vad_filter,
-                language=self.language,
-            )
-            heard = [w for seg in segments for w in seg.words or []]
+            heard = self._hear(audio[at:end], _VERBATIM_PROMPT)
+            if _echoes_prompt([w.word for w in heard]):
+                heard = self._hear(audio[at:end], None)
             probs += [float(w.probability) for w in heard]
             timed = [(w.word, w.start, w.end) for w in heard]
             if timed and self._can_align():
@@ -70,6 +72,17 @@ class FasterWhisperBackend(ASRBackend):
         confidences = normalize_confidence(probs, self.engine_id)
         words = [make_word(*raw, conf) for raw, conf in zip(raw_words, confidences)]
         return Transcript(words=words, audio_path=audio_path, engine=self.engine_id)
+
+    def _hear(self, piece, prompt: str | None) -> list:
+        segments, _info = self._model.transcribe(
+            piece,
+            word_timestamps=True,
+            condition_on_previous_text=False,
+            initial_prompt=prompt,
+            vad_filter=self.vad_filter,
+            language=self.language,
+        )
+        return [w for seg in segments for w in seg.words or []]
 
     def _can_align(self) -> bool:
         if self._align and self._aligner is None:

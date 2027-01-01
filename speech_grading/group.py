@@ -317,7 +317,7 @@ def load_multitrack(folder: str, cfg: Config) -> Transcript:
         label = label_from_path(path, taken)
         track = path
         if cfg.enable_acoustic and not path.lower().endswith(".wav"):
-            track = pipeline.extract_audio_from_video(path)  # generic ffmpeg -> 16 kHz mono WAV
+            track = pipeline.wav_or_original(path)
         tt = backend.transcribe(track)
         engine = tt.engine
         for w in tt.words:
